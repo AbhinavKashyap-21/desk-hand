@@ -1,0 +1,124 @@
+export type Action =
+  | "refund"
+  | "store_credit"
+  | "replacement"
+  | "cancel_order"
+  | "reply_only"
+  | "escalate";
+
+export type TicketStatus = "new" | "running" | "awaiting_review" | "resolved" | "manual";
+export type AgentName = "claude" | "baseline";
+
+export interface TicketRow {
+  id: string;
+  sender: string;
+  subject: string;
+  status: TicketStatus;
+  customer: string | null;
+  action: Action | null;
+  amount_cents: number | null;
+}
+
+export interface Step {
+  id: number;
+  kind: "model" | "tool" | "check";
+  name: string;
+  input: Record<string, unknown> | null;
+  output: Record<string, unknown> | null;
+  ok: boolean;
+  duration_ms: number;
+  input_tokens: number;
+  output_tokens: number;
+  cost_usd: number;
+}
+
+export interface Run {
+  id: number;
+  agent: AgentName;
+  model: string | null;
+  status: "running" | "completed" | "failed";
+  error: string | null;
+  duration_ms: number | null;
+  cost_usd: number;
+  input_tokens: number;
+  output_tokens: number;
+  steps: Step[];
+}
+
+export interface Proposal {
+  id: number;
+  status: "pending" | "approved" | "rejected" | "blocked" | "superseded";
+  source: "agent" | "system";
+  needs_manager: boolean;
+  action: Action;
+  order_id: string | null;
+  items: { sku: string; name: string; quantity: number }[];
+  amount_cents: number | null;
+  policies: { id: string; title: string }[];
+  summary: string;
+  reply: string;
+}
+
+export interface TicketDetail {
+  ticket: { id: string; sender: string; subject: string; body: string; status: TicketStatus };
+  customer: { name: string; email: string } | null;
+  run: Run | null;
+  proposal: Proposal | null;
+  audit: { actor: string; event: string; detail: string | null; created_at: string }[];
+}
+
+export interface Config {
+  claude_configured: boolean;
+  model: string;
+  manager_over_cents: number;
+}
+
+export interface Summary {
+  tickets: number;
+  correct: number;
+  first_try: number;
+  wrong_payouts: number;
+  evidence: number | null;
+  gave_up: number;
+  mean_cost_usd: number;
+  total_cost_usd: number;
+  median_ms: number;
+}
+
+export interface Outcome {
+  action: Action;
+  order_id?: string | null;
+  amount_cents?: number | null;
+  // Labels map each sku to a quantity. Proposals list them.
+  items?: Record<string, number> | { sku: string; quantity: number }[];
+}
+
+export interface Evaluation {
+  agent: AgentName;
+  model: string | null;
+  ran_at: string;
+  summary: Record<string, Summary>;
+  results: {
+    id: string;
+    category: string;
+    subject: string;
+    correct: boolean;
+    wrong_payout: boolean;
+    got: Outcome;
+    want: Outcome[];
+  }[];
+}
+
+export async function api<T>(path: string, body?: unknown): Promise<T> {
+  const response = await fetch(`/api${path}`, {
+    method: body === undefined ? "GET" : "POST",
+    headers: { "Content-Type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  if (!response.ok) {
+    const problem = await response.json().catch(() => null);
+    const detail = problem?.detail;
+    throw new Error(typeof detail === "string" ? detail : "Something went wrong. Try again.");
+  }
+  return response.json();
+}

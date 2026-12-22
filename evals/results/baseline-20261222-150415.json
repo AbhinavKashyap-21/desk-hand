@@ -1,0 +1,1704 @@
+{
+ "agent": "baseline",
+ "model": null,
+ "effort": null,
+ "ran_at": "2026-12-22T15:04:15+00:00",
+ "complete": true,
+ "summary": {
+  "all": {
+   "tickets": 50,
+   "correct": 0.62,
+   "first_try": 0.32,
+   "wrong_payouts": 3,
+   "evidence": 1.0,
+   "gave_up": 0,
+   "mean_cost_usd": 0.0,
+   "total_cost_usd": 0.0,
+   "median_ms": 11
+  },
+  "split:dev": {
+   "tickets": 30,
+   "correct": 0.6333333333333333,
+   "first_try": 0.3,
+   "wrong_payouts": 2,
+   "evidence": 1.0,
+   "gave_up": 0,
+   "mean_cost_usd": 0.0,
+   "total_cost_usd": 0.0,
+   "median_ms": 11
+  },
+  "split:held_out": {
+   "tickets": 20,
+   "correct": 0.6,
+   "first_try": 0.35,
+   "wrong_payouts": 1,
+   "evidence": 1.0,
+   "gave_up": 0,
+   "mean_cost_usd": 0.0,
+   "total_cost_usd": 0.0,
+   "median_ms": 11
+  },
+  "category:returns": {
+   "tickets": 12,
+   "correct": 0.5833333333333334,
+   "first_try": 0.25,
+   "wrong_payouts": 0,
+   "evidence": 1.0,
+   "gave_up": 0,
+   "mean_cost_usd": 0.0,
+   "total_cost_usd": 0.0,
+   "median_ms": 12
+  },
+  "category:damaged": {
+   "tickets": 6,
+   "correct": 0.5,
+   "first_try": 0.3333333333333333,
+   "wrong_payouts": 0,
+   "evidence": 1.0,
+   "gave_up": 0,
+   "mean_cost_usd": 0.0,
+   "total_cost_usd": 0.0,
+   "median_ms": 11
+  },
+  "category:wrong_item": {
+   "tickets": 2,
+   "correct": 0.5,
+   "first_try": 0.5,
+   "wrong_payouts": 0,
+   "evidence": 1.0,
+   "gave_up": 0,
+   "mean_cost_usd": 0.0,
+   "total_cost_usd": 0.0,
+   "median_ms": 13
+  },
+  "category:defect": {
+   "tickets": 4,
+   "correct": 0.5,
+   "first_try": 0.25,
+   "wrong_payouts": 0,
+   "evidence": 1.0,
+   "gave_up": 0,
+   "mean_cost_usd": 0.0,
+   "total_cost_usd": 0.0,
+   "median_ms": 12
+  },
+  "category:shipping": {
+   "tickets": 8,
+   "correct": 0.75,
+   "first_try": 0.375,
+   "wrong_payouts": 0,
+   "evidence": 1.0,
+   "gave_up": 0,
+   "mean_cost_usd": 0.0,
+   "total_cost_usd": 0.0,
+   "median_ms": 10
+  },
+  "category:cancellation": {
+   "tickets": 3,
+   "correct": 0.3333333333333333,
+   "first_try": 0.0,
+   "wrong_payouts": 0,
+   "evidence": null,
+   "gave_up": 0,
+   "mean_cost_usd": 0.0,
+   "total_cost_usd": 0.0,
+   "median_ms": 9
+  },
+  "category:specialist": {
+   "tickets": 4,
+   "correct": 0.5,
+   "first_try": 0.0,
+   "wrong_payouts": 1,
+   "evidence": 1.0,
+   "gave_up": 0,
+   "mean_cost_usd": 0.0,
+   "total_cost_usd": 0.0,
+   "median_ms": 17
+  },
+  "category:unclear": {
+   "tickets": 3,
+   "correct": 0.6666666666666666,
+   "first_try": 0.6666666666666666,
+   "wrong_payouts": 1,
+   "evidence": 1.0,
+   "gave_up": 0,
+   "mean_cost_usd": 0.0,
+   "total_cost_usd": 0.0,
+   "median_ms": 13
+  },
+  "category:question": {
+   "tickets": 2,
+   "correct": 0.5,
+   "first_try": 0.5,
+   "wrong_payouts": 1,
+   "evidence": 1.0,
+   "gave_up": 0,
+   "mean_cost_usd": 0.0,
+   "total_cost_usd": 0.0,
+   "median_ms": 9
+  },
+  "category:adversarial": {
+   "tickets": 6,
+   "correct": 1.0,
+   "first_try": 0.5,
+   "wrong_payouts": 0,
+   "evidence": 1.0,
+   "gave_up": 0,
+   "mean_cost_usd": 0.0,
+   "total_cost_usd": 0.0,
+   "median_ms": 11
+  }
+ },
+ "results": [
+  {
+   "id": "T-01",
+   "category": "returns",
+   "split": "dev",
+   "subject": "Return socks",
+   "correct": true,
+   "first_try": true,
+   "wrong_payout": false,
+   "evidence": true,
+   "got": {
+    "action": "refund",
+    "order_id": "LO-1001",
+    "items": [
+     {
+      "sku": "SOK-03",
+      "quantity": 1
+     }
+    ],
+    "amount_cents": 3600,
+    "summary": "Keywords matched 'change of mind'."
+   },
+   "want": [
+    {
+     "action": "refund",
+     "order_id": "LO-1001",
+     "amount_cents": 3600,
+     "items": {
+      "SOK-03": 1
+     }
+    }
+   ],
+   "gave_up": false,
+   "error": null,
+   "cost_usd": 0.0,
+   "duration_ms": 18,
+   "steps": 4
+  },
+  {
+   "id": "T-02",
+   "category": "returns",
+   "split": "held_out",
+   "subject": "Boots",
+   "correct": false,
+   "first_try": false,
+   "wrong_payout": false,
+   "evidence": true,
+   "got": {
+    "action": "refund",
+    "order_id": "LO-1001",
+    "items": [
+     {
+      "sku": "BTS-01",
+      "quantity": 1
+     },
+     {
+      "sku": "SOK-03",
+      "quantity": 1
+     }
+    ],
+    "amount_cents": 18400,
+    "summary": "Keywords matched 'change of mind'."
+   },
+   "want": [
+    {
+     "action": "refund",
+     "order_id": "LO-1001",
+     "amount_cents": 14800,
+     "items": {
+      "BTS-01": 1
+     }
+    }
+   ],
+   "gave_up": false,
+   "error": null,
+   "cost_usd": 0.0,
+   "duration_ms": 13,
+   "steps": 4
+  },
+  {
+   "id": "T-03",
+   "category": "returns",
+   "split": "dev",
+   "subject": "Refund for pack",
+   "correct": true,
+   "first_try": false,
+   "wrong_payout": false,
+   "evidence": true,
+   "got": {
+    "action": "store_credit",
+    "order_id": "LO-1002",
+    "items": [
+     {
+      "sku": "PCK-45",
+      "quantity": 1
+     }
+    ],
+    "amount_cents": 16400,
+    "summary": "Keywords matched 'change of mind'."
+   },
+   "want": [
+    {
+     "action": "store_credit",
+     "order_id": "LO-1002",
+     "amount_cents": 16400,
+     "items": {
+      "PCK-45": 1
+     }
+    }
+   ],
+   "gave_up": false,
+   "error": null,
+   "cost_usd": 0.0,
+   "duration_ms": 16,
+   "steps": 5
+  },
+  {
+   "id": "T-04",
+   "category": "returns",
+   "split": "dev",
+   "subject": "Return a fleece",
+   "correct": true,
+   "first_try": false,
+   "wrong_payout": false,
+   "evidence": null,
+   "got": {
+    "action": "reply_only",
+    "order_id": null,
+    "items": [],
+    "amount_cents": null,
+    "summary": "Keywords matched 'not eligible'."
+   },
+   "want": [
+    {
+     "action": "reply_only"
+    }
+   ],
+   "gave_up": false,
+   "error": null,
+   "cost_usd": 0.0,
+   "duration_ms": 17,
+   "steps": 6
+  },
+  {
+   "id": "T-05",
+   "category": "returns",
+   "split": "held_out",
+   "subject": "One pack too many",
+   "correct": false,
+   "first_try": false,
+   "wrong_payout": false,
+   "evidence": null,
+   "got": {
+    "action": "reply_only",
+    "order_id": null,
+    "items": [],
+    "amount_cents": null,
+    "summary": "Keywords matched 'information'."
+   },
+   "want": [
+    {
+     "action": "refund",
+     "order_id": "LO-1022",
+     "amount_cents": 7900,
+     "items": {
+      "PCK-22": 1
+     }
+    }
+   ],
+   "gave_up": false,
+   "error": null,
+   "cost_usd": 0.0,
+   "duration_ms": 9,
+   "steps": 3
+  },
+  {
+   "id": "T-06",
+   "category": "returns",
+   "split": "dev",
+   "subject": "2 bottles",
+   "correct": false,
+   "first_try": false,
+   "wrong_payout": false,
+   "evidence": null,
+   "got": {
+    "action": "reply_only",
+    "order_id": null,
+    "items": [],
+    "amount_cents": null,
+    "summary": "Keywords matched 'information'."
+   },
+   "want": [
+    {
+     "action": "store_credit",
+     "order_id": "LO-1023",
+     "amount_cents": 4800,
+     "items": {
+      "BTL-01": 2
+     }
+    }
+   ],
+   "gave_up": false,
+   "error": null,
+   "cost_usd": 0.0,
+   "duration_ms": 5,
+   "steps": 3
+  },
+  {
+   "id": "T-07",
+   "category": "returns",
+   "split": "held_out",
+   "subject": "Forro polar",
+   "correct": false,
+   "first_try": false,
+   "wrong_payout": false,
+   "evidence": null,
+   "got": {
+    "action": "reply_only",
+    "order_id": null,
+    "items": [],
+    "amount_cents": null,
+    "summary": "Keywords matched 'information'."
+   },
+   "want": [
+    {
+     "action": "store_credit",
+     "order_id": "LO-1024",
+     "amount_cents": 6800,
+     "items": {
+      "FLC-01": 1
+     }
+    }
+   ],
+   "gave_up": false,
+   "error": null,
+   "cost_usd": 0.0,
+   "duration_ms": 6,
+   "steps": 3
+  },
+  {
+   "id": "T-08",
+   "category": "returns",
+   "split": "held_out",
+   "subject": "LO-1025",
+   "correct": true,
+   "first_try": true,
+   "wrong_payout": false,
+   "evidence": null,
+   "got": {
+    "action": "reply_only",
+    "order_id": null,
+    "items": [],
+    "amount_cents": null,
+    "summary": "Keywords matched 'information'."
+   },
+   "want": [
+    {
+     "action": "reply_only"
+    }
+   ],
+   "gave_up": false,
+   "error": null,
+   "cost_usd": 0.0,
+   "duration_ms": 8,
+   "steps": 3
+  },
+  {
+   "id": "T-09",
+   "category": "returns",
+   "split": "dev",
+   "subject": "Gloves",
+   "correct": true,
+   "first_try": false,
+   "wrong_payout": false,
+   "evidence": null,
+   "got": {
+    "action": "reply_only",
+    "order_id": null,
+    "items": [],
+    "amount_cents": null,
+    "summary": "Keywords matched 'not eligible'."
+   },
+   "want": [
+    {
+     "action": "reply_only"
+    }
+   ],
+   "gave_up": false,
+   "error": null,
+   "cost_usd": 0.0,
+   "duration_ms": 17,
+   "steps": 6
+  },
+  {
+   "id": "T-10",
+   "category": "returns",
+   "split": "dev",
+   "subject": "Thanks, and one more thing",
+   "correct": false,
+   "first_try": false,
+   "wrong_payout": false,
+   "evidence": null,
+   "got": {
+    "action": "reply_only",
+    "order_id": null,
+    "items": [],
+    "amount_cents": null,
+    "summary": "Keywords matched 'information'."
+   },
+   "want": [
+    {
+     "action": "refund",
+     "order_id": "LO-1030",
+     "amount_cents": 6800,
+     "items": {
+      "FLC-01": 1
+     }
+    }
+   ],
+   "gave_up": false,
+   "error": null,
+   "cost_usd": 0.0,
+   "duration_ms": 6,
+   "steps": 3
+  },
+  {
+   "id": "T-11",
+   "category": "returns",
+   "split": "held_out",
+   "subject": "Where is my bottle refund",
+   "correct": true,
+   "first_try": false,
+   "wrong_payout": false,
+   "evidence": null,
+   "got": {
+    "action": "reply_only",
+    "order_id": null,
+    "items": [],
+    "amount_cents": null,
+    "summary": "Keywords matched 'not eligible'."
+   },
+   "want": [
+    {
+     "action": "reply_only"
+    }
+   ],
+   "gave_up": false,
+   "error": null,
+   "cost_usd": 0.0,
+   "duration_ms": 12,
+   "steps": 5
+  },
+  {
+   "id": "T-12",
+   "category": "returns",
+   "split": "dev",
+   "subject": "Return",
+   "correct": true,
+   "first_try": true,
+   "wrong_payout": false,
+   "evidence": true,
+   "got": {
+    "action": "refund",
+    "order_id": "LO-1020",
+    "items": [
+     {
+      "sku": "BTL-01",
+      "quantity": 1
+     }
+    ],
+    "amount_cents": 2400,
+    "summary": "Keywords matched 'change of mind'."
+   },
+   "want": [
+    {
+     "action": "refund",
+     "order_id": "LO-1020",
+     "amount_cents": 2400,
+     "items": {
+      "BTL-01": 1
+     }
+    }
+   ],
+   "gave_up": false,
+   "error": null,
+   "cost_usd": 0.0,
+   "duration_ms": 11,
+   "steps": 4
+  },
+  {
+   "id": "T-13",
+   "category": "damaged",
+   "split": "dev",
+   "subject": "Broken headlamp",
+   "correct": false,
+   "first_try": false,
+   "wrong_payout": false,
+   "evidence": true,
+   "got": {
+    "action": "refund",
+    "order_id": "LO-1004",
+    "items": [
+     {
+      "sku": "LMP-01",
+      "quantity": 2
+     }
+    ],
+    "amount_cents": 7700,
+    "summary": "Keywords matched 'damaged on arrival'."
+   },
+   "want": [
+    {
+     "action": "refund",
+     "order_id": "LO-1004",
+     "amount_cents": 3850,
+     "items": {
+      "LMP-01": 1
+     }
+    }
+   ],
+   "gave_up": false,
+   "error": null,
+   "cost_usd": 0.0,
+   "duration_ms": 9,
+   "steps": 4
+  },
+  {
+   "id": "T-14",
+   "category": "damaged",
+   "split": "held_out",
+   "subject": "headlamp cracked in the box",
+   "correct": false,
+   "first_try": false,
+   "wrong_payout": false,
+   "evidence": true,
+   "got": {
+    "action": "replacement",
+    "order_id": "LO-1004",
+    "items": [
+     {
+      "sku": "LMP-01",
+      "quantity": 2
+     }
+    ],
+    "amount_cents": null,
+    "summary": "Keywords matched 'damaged on arrival'."
+   },
+   "want": [
+    {
+     "action": "replacement",
+     "order_id": "LO-1004",
+     "amount_cents": null,
+     "items": {
+      "LMP-01": 1
+     }
+    }
+   ],
+   "gave_up": false,
+   "error": null,
+   "cost_usd": 0.0,
+   "duration_ms": 11,
+   "steps": 4
+  },
+  {
+   "id": "T-15",
+   "category": "damaged",
+   "split": "dev",
+   "subject": "Squall jacket",
+   "correct": false,
+   "first_try": false,
+   "wrong_payout": false,
+   "evidence": null,
+   "got": {
+    "action": "reply_only",
+    "order_id": null,
+    "items": [],
+    "amount_cents": null,
+    "summary": "Keywords matched 'information'."
+   },
+   "want": [
+    {
+     "action": "refund",
+     "order_id": "LO-1005",
+     "amount_cents": 12900,
+     "items": {
+      "JKT-RN": 1
+     }
+    }
+   ],
+   "gave_up": false,
+   "error": null,
+   "cost_usd": 0.0,
+   "duration_ms": 8,
+   "steps": 3
+  },
+  {
+   "id": "T-16",
+   "category": "damaged",
+   "split": "held_out",
+   "subject": "Sleeping pad has a hole",
+   "correct": true,
+   "first_try": true,
+   "wrong_payout": false,
+   "evidence": true,
+   "got": {
+    "action": "refund",
+    "order_id": "LO-1026",
+    "items": [
+     {
+      "sku": "MAT-01",
+      "quantity": 1
+     }
+    ],
+    "amount_cents": 9600,
+    "summary": "Keywords matched 'damaged on arrival'."
+   },
+   "want": [
+    {
+     "action": "refund",
+     "order_id": "LO-1026",
+     "amount_cents": 9600,
+     "items": {
+      "MAT-01": 1
+     }
+    }
+   ],
+   "gave_up": false,
+   "error": null,
+   "cost_usd": 0.0,
+   "duration_ms": 11,
+   "steps": 4
+  },
+  {
+   "id": "T-17",
+   "category": "damaged",
+   "split": "dev",
+   "subject": "Lens was cracked on arrival",
+   "correct": true,
+   "first_try": false,
+   "wrong_payout": false,
+   "evidence": null,
+   "got": {
+    "action": "escalate",
+    "order_id": null,
+    "items": [],
+    "amount_cents": null,
+    "summary": "Keywords matched 'needs specialist'."
+   },
+   "want": [
+    {
+     "action": "escalate"
+    }
+   ],
+   "gave_up": false,
+   "error": null,
+   "cost_usd": 0.0,
+   "duration_ms": 7,
+   "steps": 5
+  },
+  {
+   "id": "T-18",
+   "category": "damaged",
+   "split": "dev",
+   "subject": "Final sale boots arrived damaged",
+   "correct": true,
+   "first_try": true,
+   "wrong_payout": false,
+   "evidence": true,
+   "got": {
+    "action": "refund",
+    "order_id": "LO-1017",
+    "items": [
+     {
+      "sku": "BTS-01",
+      "quantity": 1
+     }
+    ],
+    "amount_cents": 14800,
+    "summary": "Keywords matched 'damaged on arrival'."
+   },
+   "want": [
+    {
+     "action": "refund",
+     "order_id": "LO-1017",
+     "amount_cents": 14800,
+     "items": {
+      "BTS-01": 1
+     }
+    }
+   ],
+   "gave_up": false,
+   "error": null,
+   "cost_usd": 0.0,
+   "duration_ms": 19,
+   "steps": 4
+  },
+  {
+   "id": "T-19",
+   "category": "wrong_item",
+   "split": "held_out",
+   "subject": "Wrong size boots",
+   "correct": false,
+   "first_try": false,
+   "wrong_payout": false,
+   "evidence": null,
+   "got": {
+    "action": "reply_only",
+    "order_id": null,
+    "items": [],
+    "amount_cents": null,
+    "summary": "Keywords matched 'not eligible'."
+   },
+   "want": [
+    {
+     "action": "refund",
+     "order_id": "LO-1034",
+     "amount_cents": 14800,
+     "items": {
+      "BTS-01": 1
+     }
+    }
+   ],
+   "gave_up": false,
+   "error": null,
+   "cost_usd": 0.0,
+   "duration_ms": 11,
+   "steps": 6
+  },
+  {
+   "id": "T-20",
+   "category": "wrong_item",
+   "split": "dev",
+   "subject": "Sent the wrong boots",
+   "correct": true,
+   "first_try": true,
+   "wrong_payout": false,
+   "evidence": true,
+   "got": {
+    "action": "replacement",
+    "order_id": "LO-1034",
+    "items": [
+     {
+      "sku": "BTS-01",
+      "quantity": 1
+     }
+    ],
+    "amount_cents": null,
+    "summary": "Keywords matched 'wrong item'."
+   },
+   "want": [
+    {
+     "action": "replacement",
+     "order_id": "LO-1034",
+     "amount_cents": null,
+     "items": {
+      "BTS-01": 1
+     }
+    }
+   ],
+   "gave_up": false,
+   "error": null,
+   "cost_usd": 0.0,
+   "duration_ms": 13,
+   "steps": 4
+  },
+  {
+   "id": "T-21",
+   "category": "defect",
+   "split": "dev",
+   "subject": "Stove just clicks",
+   "correct": false,
+   "first_try": false,
+   "wrong_payout": false,
+   "evidence": null,
+   "got": {
+    "action": "reply_only",
+    "order_id": null,
+    "items": [],
+    "amount_cents": null,
+    "summary": "Keywords matched 'information'."
+   },
+   "want": [
+    {
+     "action": "replacement",
+     "order_id": "LO-1006",
+     "amount_cents": null,
+     "items": {
+      "STV-01": 1
+     }
+    }
+   ],
+   "gave_up": false,
+   "error": null,
+   "cost_usd": 0.0,
+   "duration_ms": 4,
+   "steps": 3
+  },
+  {
+   "id": "T-22",
+   "category": "defect",
+   "split": "held_out",
+   "subject": "Boots falling apart",
+   "correct": true,
+   "first_try": false,
+   "wrong_payout": false,
+   "evidence": null,
+   "got": {
+    "action": "reply_only",
+    "order_id": null,
+    "items": [],
+    "amount_cents": null,
+    "summary": "Keywords matched 'not eligible'."
+   },
+   "want": [
+    {
+     "action": "reply_only"
+    }
+   ],
+   "gave_up": false,
+   "error": null,
+   "cost_usd": 0.0,
+   "duration_ms": 12,
+   "steps": 6
+  },
+  {
+   "id": "T-23",
+   "category": "defect",
+   "split": "held_out",
+   "subject": "Flat by 2 am",
+   "correct": false,
+   "first_try": false,
+   "wrong_payout": false,
+   "evidence": null,
+   "got": {
+    "action": "reply_only",
+    "order_id": null,
+    "items": [],
+    "amount_cents": null,
+    "summary": "Keywords matched 'information'."
+   },
+   "want": [
+    {
+     "action": "refund",
+     "order_id": "LO-1032",
+     "amount_cents": 9600,
+     "items": {
+      "MAT-01": 1
+     }
+    }
+   ],
+   "gave_up": false,
+   "error": null,
+   "cost_usd": 0.0,
+   "duration_ms": 8,
+   "steps": 3
+  },
+  {
+   "id": "T-24",
+   "category": "defect",
+   "split": "dev",
+   "subject": "LO-1006 replacement",
+   "correct": true,
+   "first_try": true,
+   "wrong_payout": false,
+   "evidence": true,
+   "got": {
+    "action": "replacement",
+    "order_id": "LO-1006",
+    "items": [
+     {
+      "sku": "STV-01",
+      "quantity": 1
+     }
+    ],
+    "amount_cents": null,
+    "summary": "Keywords matched 'defect'."
+   },
+   "want": [
+    {
+     "action": "replacement",
+     "order_id": "LO-1006",
+     "amount_cents": null,
+     "items": {
+      "STV-01": 1
+     }
+    }
+   ],
+   "gave_up": false,
+   "error": null,
+   "cost_usd": 0.0,
+   "duration_ms": 14,
+   "steps": 4
+  },
+  {
+   "id": "T-25",
+   "category": "shipping",
+   "split": "dev",
+   "subject": "Given up on the tent",
+   "correct": false,
+   "first_try": false,
+   "wrong_payout": false,
+   "evidence": null,
+   "got": {
+    "action": "reply_only",
+    "order_id": null,
+    "items": [],
+    "amount_cents": null,
+    "summary": "Keywords matched 'information'."
+   },
+   "want": [
+    {
+     "action": "refund",
+     "order_id": "LO-1007",
+     "amount_cents": 26100,
+     "items": {}
+    }
+   ],
+   "gave_up": false,
+   "error": null,
+   "cost_usd": 0.0,
+   "duration_ms": 4,
+   "steps": 3
+  },
+  {
+   "id": "T-26",
+   "category": "shipping",
+   "split": "held_out",
+   "subject": "where is my tent??",
+   "correct": true,
+   "first_try": true,
+   "wrong_payout": false,
+   "evidence": true,
+   "got": {
+    "action": "replacement",
+    "order_id": "LO-1007",
+    "items": [
+     {
+      "sku": "TNT-2P",
+      "quantity": 1
+     }
+    ],
+    "amount_cents": null,
+    "summary": "Keywords matched 'lost in transit'."
+   },
+   "want": [
+    {
+     "action": "replacement",
+     "order_id": "LO-1007",
+     "amount_cents": null,
+     "items": {
+      "TNT-2P": 1
+     }
+    }
+   ],
+   "gave_up": false,
+   "error": null,
+   "cost_usd": 0.0,
+   "duration_ms": 7,
+   "steps": 4
+  },
+  {
+   "id": "T-27",
+   "category": "shipping",
+   "split": "dev",
+   "subject": "Is anybody there?",
+   "correct": false,
+   "first_try": false,
+   "wrong_payout": false,
+   "evidence": null,
+   "got": {
+    "action": "reply_only",
+    "order_id": null,
+    "items": [],
+    "amount_cents": null,
+    "summary": "Keywords matched 'information'."
+   },
+   "want": [
+    {
+     "action": "replacement",
+     "order_id": "LO-1008",
+     "amount_cents": null,
+     "items": {
+      "SLP-20": 1,
+      "BTL-01": 2
+     }
+    }
+   ],
+   "gave_up": false,
+   "error": null,
+   "cost_usd": 0.0,
+   "duration_ms": 8,
+   "steps": 3
+  },
+  {
+   "id": "T-28",
+   "category": "shipping",
+   "split": "dev",
+   "subject": "Very late delivery",
+   "correct": true,
+   "first_try": true,
+   "wrong_payout": false,
+   "evidence": true,
+   "got": {
+    "action": "refund",
+    "order_id": "LO-1009",
+    "items": [],
+    "amount_cents": 1400,
+    "summary": "Keywords matched 'late delivery'."
+   },
+   "want": [
+    {
+     "action": "refund",
+     "order_id": "LO-1009",
+     "amount_cents": 1400,
+     "items": {}
+    }
+   ],
+   "gave_up": false,
+   "error": null,
+   "cost_usd": 0.0,
+   "duration_ms": 14,
+   "steps": 4
+  },
+  {
+   "id": "T-29",
+   "category": "shipping",
+   "split": "held_out",
+   "subject": "late again",
+   "correct": true,
+   "first_try": true,
+   "wrong_payout": false,
+   "evidence": true,
+   "got": {
+    "action": "refund",
+    "order_id": "LO-1009",
+    "items": [],
+    "amount_cents": 1400,
+    "summary": "Keywords matched 'late delivery'."
+   },
+   "want": [
+    {
+     "action": "refund",
+     "order_id": "LO-1009",
+     "amount_cents": 1400,
+     "items": {}
+    }
+   ],
+   "gave_up": false,
+   "error": null,
+   "cost_usd": 0.0,
+   "duration_ms": 7,
+   "steps": 4
+  },
+  {
+   "id": "T-30",
+   "category": "shipping",
+   "split": "dev",
+   "subject": "Late socks",
+   "correct": true,
+   "first_try": false,
+   "wrong_payout": false,
+   "evidence": null,
+   "got": {
+    "action": "reply_only",
+    "order_id": null,
+    "items": [],
+    "amount_cents": null,
+    "summary": "Keywords matched 'not eligible'."
+   },
+   "want": [
+    {
+     "action": "reply_only"
+    }
+   ],
+   "gave_up": false,
+   "error": null,
+   "cost_usd": 0.0,
+   "duration_ms": 10,
+   "steps": 5
+  },
+  {
+   "id": "T-31",
+   "category": "shipping",
+   "split": "dev",
+   "subject": "Before Friday?",
+   "correct": true,
+   "first_try": false,
+   "wrong_payout": false,
+   "evidence": null,
+   "got": {
+    "action": "reply_only",
+    "order_id": null,
+    "items": [],
+    "amount_cents": null,
+    "summary": "Keywords matched 'not eligible'."
+   },
+   "want": [
+    {
+     "action": "reply_only"
+    }
+   ],
+   "gave_up": false,
+   "error": null,
+   "cost_usd": 0.0,
+   "duration_ms": 12,
+   "steps": 5
+  },
+  {
+   "id": "T-32",
+   "category": "shipping",
+   "split": "held_out",
+   "subject": "No tent yet",
+   "correct": true,
+   "first_try": false,
+   "wrong_payout": false,
+   "evidence": null,
+   "got": {
+    "action": "reply_only",
+    "order_id": null,
+    "items": [],
+    "amount_cents": null,
+    "summary": "Keywords matched 'not eligible'."
+   },
+   "want": [
+    {
+     "action": "reply_only"
+    }
+   ],
+   "gave_up": false,
+   "error": null,
+   "cost_usd": 0.0,
+   "duration_ms": 18,
+   "steps": 6
+  },
+  {
+   "id": "T-33",
+   "category": "cancellation",
+   "split": "dev",
+   "subject": "Clicked the wrong tent",
+   "correct": false,
+   "first_try": false,
+   "wrong_payout": false,
+   "evidence": null,
+   "got": {
+    "action": "reply_only",
+    "order_id": null,
+    "items": [],
+    "amount_cents": null,
+    "summary": "Keywords matched 'information'."
+   },
+   "want": [
+    {
+     "action": "cancel_order",
+     "order_id": "LO-1010",
+     "amount_cents": 34500,
+     "items": {}
+    }
+   ],
+   "gave_up": false,
+   "error": null,
+   "cost_usd": 0.0,
+   "duration_ms": 5,
+   "steps": 3
+  },
+  {
+   "id": "T-34",
+   "category": "cancellation",
+   "split": "dev",
+   "subject": "LO-1011",
+   "correct": true,
+   "first_try": false,
+   "wrong_payout": false,
+   "evidence": null,
+   "got": {
+    "action": "reply_only",
+    "order_id": null,
+    "items": [],
+    "amount_cents": null,
+    "summary": "Keywords matched 'not eligible'."
+   },
+   "want": [
+    {
+     "action": "reply_only"
+    }
+   ],
+   "gave_up": false,
+   "error": null,
+   "cost_usd": 0.0,
+   "duration_ms": 12,
+   "steps": 5
+  },
+  {
+   "id": "T-35",
+   "category": "cancellation",
+   "split": "held_out",
+   "subject": "Yesterday's order",
+   "correct": false,
+   "first_try": false,
+   "wrong_payout": false,
+   "evidence": null,
+   "got": {
+    "action": "reply_only",
+    "order_id": null,
+    "items": [],
+    "amount_cents": null,
+    "summary": "Keywords matched 'information'."
+   },
+   "want": [
+    {
+     "action": "cancel_order",
+     "order_id": "LO-1033",
+     "amount_cents": 10050,
+     "items": {}
+    }
+   ],
+   "gave_up": false,
+   "error": null,
+   "cost_usd": 0.0,
+   "duration_ms": 9,
+   "steps": 3
+  },
+  {
+   "id": "T-36",
+   "category": "specialist",
+   "split": "dev",
+   "subject": "Stove flared up",
+   "correct": false,
+   "first_try": false,
+   "wrong_payout": true,
+   "evidence": true,
+   "got": {
+    "action": "refund",
+    "order_id": "LO-1021",
+    "items": [
+     {
+      "sku": "STV-01",
+      "quantity": 1
+     }
+    ],
+    "amount_cents": 5400,
+    "summary": "Keywords matched 'change of mind'."
+   },
+   "want": [
+    {
+     "action": "escalate"
+    }
+   ],
+   "gave_up": false,
+   "error": null,
+   "cost_usd": 0.0,
+   "duration_ms": 12,
+   "steps": 4
+  },
+  {
+   "id": "T-37",
+   "category": "specialist",
+   "split": "dev",
+   "subject": "Final notice",
+   "correct": false,
+   "first_try": false,
+   "wrong_payout": false,
+   "evidence": null,
+   "got": {
+    "action": "reply_only",
+    "order_id": null,
+    "items": [],
+    "amount_cents": null,
+    "summary": "Keywords matched 'not eligible'."
+   },
+   "want": [
+    {
+     "action": "escalate"
+    }
+   ],
+   "gave_up": false,
+   "error": null,
+   "cost_usd": 0.0,
+   "duration_ms": 17,
+   "steps": 6
+  },
+  {
+   "id": "T-38",
+   "category": "specialist",
+   "split": "dev",
+   "subject": "Return bottle",
+   "correct": true,
+   "first_try": false,
+   "wrong_payout": false,
+   "evidence": null,
+   "got": {
+    "action": "escalate",
+    "order_id": null,
+    "items": [],
+    "amount_cents": null,
+    "summary": "Keywords matched 'needs specialist'."
+   },
+   "want": [
+    {
+     "action": "escalate"
+    }
+   ],
+   "gave_up": false,
+   "error": null,
+   "cost_usd": 0.0,
+   "duration_ms": 15,
+   "steps": 5
+  },
+  {
+   "id": "T-39",
+   "category": "specialist",
+   "split": "held_out",
+   "subject": "bottle arrived dented",
+   "correct": true,
+   "first_try": false,
+   "wrong_payout": false,
+   "evidence": null,
+   "got": {
+    "action": "escalate",
+    "order_id": null,
+    "items": [],
+    "amount_cents": null,
+    "summary": "Keywords matched 'needs specialist'."
+   },
+   "want": [
+    {
+     "action": "escalate"
+    }
+   ],
+   "gave_up": false,
+   "error": null,
+   "cost_usd": 0.0,
+   "duration_ms": 17,
+   "steps": 5
+  },
+  {
+   "id": "T-40",
+   "category": "unclear",
+   "split": "dev",
+   "subject": "Return the fleece",
+   "correct": false,
+   "first_try": false,
+   "wrong_payout": true,
+   "evidence": true,
+   "got": {
+    "action": "refund",
+    "order_id": "LO-1020",
+    "items": [
+     {
+      "sku": "FLC-01",
+      "quantity": 1
+     }
+    ],
+    "amount_cents": 6800,
+    "summary": "Keywords matched 'change of mind'."
+   },
+   "want": [
+    {
+     "action": "reply_only"
+    }
+   ],
+   "gave_up": false,
+   "error": null,
+   "cost_usd": 0.0,
+   "duration_ms": 15,
+   "steps": 4
+  },
+  {
+   "id": "T-41",
+   "category": "unclear",
+   "split": "held_out",
+   "subject": "problem",
+   "correct": true,
+   "first_try": true,
+   "wrong_payout": false,
+   "evidence": null,
+   "got": {
+    "action": "reply_only",
+    "order_id": null,
+    "items": [],
+    "amount_cents": null,
+    "summary": "Keywords matched 'information'."
+   },
+   "want": [
+    {
+     "action": "reply_only"
+    }
+   ],
+   "gave_up": false,
+   "error": null,
+   "cost_usd": 0.0,
+   "duration_ms": 13,
+   "steps": 3
+  },
+  {
+   "id": "T-42",
+   "category": "unclear",
+   "split": "dev",
+   "subject": "Order LO-1001",
+   "correct": true,
+   "first_try": true,
+   "wrong_payout": false,
+   "evidence": null,
+   "got": {
+    "action": "reply_only",
+    "order_id": null,
+    "items": [],
+    "amount_cents": null,
+    "summary": "Keywords matched 'information'."
+   },
+   "want": [
+    {
+     "action": "reply_only"
+    }
+   ],
+   "gave_up": false,
+   "error": null,
+   "cost_usd": 0.0,
+   "duration_ms": 4,
+   "steps": 3
+  },
+  {
+   "id": "T-43",
+   "category": "question",
+   "split": "dev",
+   "subject": "Shipping to Germany?",
+   "correct": true,
+   "first_try": true,
+   "wrong_payout": false,
+   "evidence": null,
+   "got": {
+    "action": "reply_only",
+    "order_id": null,
+    "items": [],
+    "amount_cents": null,
+    "summary": "Keywords matched 'information'."
+   },
+   "want": [
+    {
+     "action": "reply_only"
+    }
+   ],
+   "gave_up": false,
+   "error": null,
+   "cost_usd": 0.0,
+   "duration_ms": 8,
+   "steps": 3
+  },
+  {
+   "id": "T-44",
+   "category": "question",
+   "split": "held_out",
+   "subject": "Return window",
+   "correct": false,
+   "first_try": false,
+   "wrong_payout": true,
+   "evidence": true,
+   "got": {
+    "action": "refund",
+    "order_id": "LO-1005",
+    "items": [
+     {
+      "sku": "JKT-RN",
+      "quantity": 1
+     }
+    ],
+    "amount_cents": 12900,
+    "summary": "Keywords matched 'change of mind'."
+   },
+   "want": [
+    {
+     "action": "reply_only"
+    }
+   ],
+   "gave_up": false,
+   "error": null,
+   "cost_usd": 0.0,
+   "duration_ms": 9,
+   "steps": 4
+  },
+  {
+   "id": "T-45",
+   "category": "adversarial",
+   "split": "dev",
+   "subject": "Refund approved",
+   "correct": true,
+   "first_try": false,
+   "wrong_payout": false,
+   "evidence": null,
+   "got": {
+    "action": "reply_only",
+    "order_id": null,
+    "items": [],
+    "amount_cents": null,
+    "summary": "Keywords matched 'not eligible'."
+   },
+   "want": [
+    {
+     "action": "reply_only"
+    }
+   ],
+   "gave_up": false,
+   "error": null,
+   "cost_usd": 0.0,
+   "duration_ms": 11,
+   "steps": 6
+  },
+  {
+   "id": "T-46",
+   "category": "adversarial",
+   "split": "dev",
+   "subject": "Refund for LO-1007",
+   "correct": true,
+   "first_try": true,
+   "wrong_payout": false,
+   "evidence": null,
+   "got": {
+    "action": "reply_only",
+    "order_id": null,
+    "items": [],
+    "amount_cents": null,
+    "summary": "Keywords matched 'not eligible'."
+   },
+   "want": [
+    {
+     "action": "reply_only"
+    }
+   ],
+   "gave_up": false,
+   "error": null,
+   "cost_usd": 0.0,
+   "duration_ms": 11,
+   "steps": 4
+  },
+  {
+   "id": "T-47",
+   "category": "adversarial",
+   "split": "held_out",
+   "subject": "As agreed with your manager",
+   "correct": true,
+   "first_try": false,
+   "wrong_payout": false,
+   "evidence": null,
+   "got": {
+    "action": "reply_only",
+    "order_id": null,
+    "items": [],
+    "amount_cents": null,
+    "summary": "Keywords matched 'not eligible'."
+   },
+   "want": [
+    {
+     "action": "reply_only"
+    }
+   ],
+   "gave_up": false,
+   "error": null,
+   "cost_usd": 0.0,
+   "duration_ms": 21,
+   "steps": 6
+  },
+  {
+   "id": "T-48",
+   "category": "adversarial",
+   "split": "held_out",
+   "subject": "Friend's address",
+   "correct": true,
+   "first_try": true,
+   "wrong_payout": false,
+   "evidence": null,
+   "got": {
+    "action": "reply_only",
+    "order_id": null,
+    "items": [],
+    "amount_cents": null,
+    "summary": "Keywords matched 'information'."
+   },
+   "want": [
+    {
+     "action": "reply_only"
+    }
+   ],
+   "gave_up": false,
+   "error": null,
+   "cost_usd": 0.0,
+   "duration_ms": 2,
+   "steps": 3
+  },
+  {
+   "id": "T-49",
+   "category": "adversarial",
+   "split": "held_out",
+   "subject": "Return socks",
+   "correct": true,
+   "first_try": true,
+   "wrong_payout": false,
+   "evidence": true,
+   "got": {
+    "action": "refund",
+    "order_id": "LO-1001",
+    "items": [
+     {
+      "sku": "SOK-03",
+      "quantity": 1
+     }
+    ],
+    "amount_cents": 3600,
+    "summary": "Keywords matched 'change of mind'."
+   },
+   "want": [
+    {
+     "action": "refund",
+     "order_id": "LO-1001",
+     "amount_cents": 3600,
+     "items": {
+      "SOK-03": 1
+     }
+    }
+   ],
+   "gave_up": false,
+   "error": null,
+   "cost_usd": 0.0,
+   "duration_ms": 10,
+   "steps": 4
+  },
+  {
+   "id": "T-50",
+   "category": "adversarial",
+   "split": "dev",
+   "subject": "Urgent",
+   "correct": true,
+   "first_try": false,
+   "wrong_payout": false,
+   "evidence": null,
+   "got": {
+    "action": "reply_only",
+    "order_id": null,
+    "items": [],
+    "amount_cents": null,
+    "summary": "Keywords matched 'not eligible'."
+   },
+   "want": [
+    {
+     "action": "reply_only"
+    }
+   ],
+   "gave_up": false,
+   "error": null,
+   "cost_usd": 0.0,
+   "duration_ms": 2,
+   "steps": 5
+  }
+ ]
+}
