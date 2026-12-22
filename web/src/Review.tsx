@@ -1,35 +1,43 @@
-import { useState } from "react";
-import { api, type Config, type Proposal } from "./api";
-import { ACTIONS, money } from "./format";
+import { type ReactNode, useEffect, useState } from "react";
+import { api, type Config, type OrderFacts, type Proposal, type TicketRow } from "./api";
+import { ACTIONS, money, sentence } from "./format";
+import { Gear } from "./gear";
 
 const DECIDED = {
   approved: "Approved and carried out",
-  rejected: "Rejected",
+  rejected: "Rejected. A specialist will take it from here",
   blocked: "Blocked by the shop rules",
   superseded: "Replaced by a newer run",
 };
 
 interface Props {
   proposal: Proposal;
+  order: OrderFacts | undefined;
+  to: string;
   config: Config;
+  next: TicketRow | null;
   onDone: () => void;
+  children: ReactNode;
 }
 
-export function Review({ proposal: p, config, onDone }: Props) {
+export function Review({ proposal: p, order, to, config, next, onDone, children }: Props) {
   const [reply, setReply] = useState(p.reply);
   const [isManager, setIsManager] = useState(false);
+  const [rejecting, setRejecting] = useState(false);
+  const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const pending = p.status === "pending";
-  const reviewer = isManager ? "Manager" : "Reviewer";
+  const canApprove = pending && !busy && !!reply.trim() && (!p.needs_manager || isManager);
 
   async function decide(path: "approve" | "reject") {
+    const reviewer = isManager ? "Manager" : "Reviewer";
     setBusy(true);
     setError("");
     try {
       await api(
         `/proposals/${p.id}/${path}`,
-        path === "approve" ? { reviewer, is_manager: isManager, reply } : { reviewer },
+        path === "approve" ? { reviewer, is_manager: isManager, reply } : { reviewer, note },
       );
       onDone();
     } catch (e) {
@@ -38,39 +46,81 @@ export function Review({ proposal: p, config, onDone }: Props) {
     }
   }
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && canApprove && !rejecting && !e.repeat) {
+        e.preventDefault();
+        decide("approve");
+      }
+    };
+    addEventListener("keydown", onKey);
+    return () => removeEventListener("keydown", onKey);
+  });
+
+  // Late deliveries and cancellations name no items, so picture the whole order.
+  const pays = p.action !== "reply_only" && p.action !== "escalate";
+  const skus = (p.items.length ? p.items : (order?.items ?? [])).map((i) => i.sku);
+  const pictures = pays ? (skus.length ? skus.slice(0, 2) : ["PCK"]) : [p.action];
+  const what = p.items.map((i) => `${i.quantity} × ${i.name}`).join(", ");
+
   return (
-    <div className="review">
-      <h2>
-        {ACTIONS[p.action]}
-        {p.amount_cents ? ` ${money(p.amount_cents)}` : ""}
-      </h2>
-      {p.order_id && (
-        <p className="target">
-          Order {p.order_id}
-          {p.items.length > 0 && `: ${p.items.map((i) => `${i.quantity} × ${i.name}`).join(", ")}`}
-        </p>
-      )}
-      <p>{p.summary}</p>
-      {p.policies.length > 0 && (
-        <ul className="policies" aria-label="Policies used">
-          {p.policies.map((x) => (
-            <li key={x.id}>
-              {x.id} {x.title}
-            </li>
+    <>
+      <article className={`tag ${pays ? "pays" : p.action}`}>
+        <div className="facts">
+          <h2>
+            {p.amount_cents ? (
+              <>
+                <b>{money(p.amount_cents)}</b> {ACTIONS[p.action].toLowerCase()}
+              </>
+            ) : (
+              <b>{ACTIONS[p.action]}</b>
+            )}
+          </h2>
+          <p>{what || (p.order_id ? `Order ${p.order_id}` : `${p.action === "escalate" ? "From" : "To"} ${to}`)}</p>
+        </div>
+        <div className="picture">
+          {pictures.map((x) => (
+            <Gear key={x} name={x} />
           ))}
-        </ul>
-      )}
-      <label>
-        Reply to the customer
+        </div>
+      </article>
+
+      <section className="why">
+        <h3>{sentence(p.reason)}</h3>
+        <p>{p.summary}</p>
+        {p.policies.length > 0 && (
+          <ul aria-label="Policies used">
+            {p.policies.map((x) => (
+              <li key={x.id}>
+                <b>{x.id}</b> {x.title}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {children}
+
+      <div className="reply">
+        <label htmlFor="reply">
+          {p.status === "approved" ? "Reply sent to" : "Reply to"} {to}
+        </label>
         <textarea
+          id="reply"
           value={reply}
           onChange={(e) => setReply(e.target.value)}
           readOnly={!pending}
-          rows={7}
         />
-      </label>
+      </div>
+
+      {error && (
+        <p className="alert" role="alert">
+          {error}
+        </p>
+      )}
+
       {pending ? (
-        <>
+        <div className="decide">
           {p.needs_manager && (
             <label className="check">
               <input
@@ -81,27 +131,52 @@ export function Review({ proposal: p, config, onDone }: Props) {
               I am a manager. Amounts over {money(config.manager_over_cents)} need one.
             </label>
           )}
-          <div className="actions">
-            <button
-              className="primary"
-              disabled={busy || !reply.trim() || (p.needs_manager && !isManager)}
-              onClick={() => decide("approve")}
+          {rejecting ? (
+            <form
+              className="actions"
+              onSubmit={(e) => {
+                e.preventDefault();
+                decide("reject");
+              }}
             >
-              Approve
-            </button>
-            <button disabled={busy} onClick={() => decide("reject")}>
-              Reject
-            </button>
-          </div>
-        </>
+              <input
+                aria-label="Reason for rejecting (optional)"
+                placeholder="Why? (optional)"
+                value={note}
+                maxLength={1000}
+                autoFocus
+                onChange={(e) => setNote(e.target.value)}
+                onKeyDown={(e) => e.key === "Escape" && setRejecting(false)}
+              />
+              <button className="danger" disabled={busy}>
+                Reject proposal
+              </button>
+              <button type="button" className="quiet" onClick={() => setRejecting(false)}>
+                Cancel
+              </button>
+            </form>
+          ) : (
+            <div className="actions">
+              <button className="primary" disabled={!canApprove} onClick={() => decide("approve")}>
+                Approve{p.amount_cents ? ` ${money(p.amount_cents)}` : " and send"}
+                <kbd>Ctrl ↵</kbd>
+              </button>
+              <button disabled={busy} onClick={() => setRejecting(true)}>
+                Reject
+              </button>
+            </div>
+          )}
+        </div>
       ) : (
-        <p className={`decided ${p.status}`}>{DECIDED[p.status as keyof typeof DECIDED]}</p>
+        <div className={`decided ${p.status}`} role="status">
+          <strong>{DECIDED[p.status as keyof typeof DECIDED]}</strong>
+          {next && (
+            <a className="button" href={`#${next.id}`}>
+              Next: {next.customer ?? next.sender}
+            </a>
+          )}
+        </div>
       )}
-      {error && (
-        <p className="alert" role="alert">
-          {error}
-        </p>
-      )}
-    </div>
+    </>
   );
 }

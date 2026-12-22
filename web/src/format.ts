@@ -1,4 +1,4 @@
-import type { Action, Outcome, TicketStatus } from "./api";
+import type { Action, AgentName, Outcome, TicketStatus } from "./api";
 
 export const money = (cents: number) =>
   (cents / 100).toLocaleString("en-US", { style: "currency", currency: "USD" });
@@ -8,6 +8,34 @@ export const cost = (usd: number) => (usd === 0 ? "$0" : `$${usd.toFixed(usd < 0
 export const duration = (ms: number) => (ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(1)} s`);
 
 export const percent = (share: number) => `${Math.round(share * 100)}%`;
+
+/** "2026-12-15" to "15 Dec". The time keeps the day the same in every time zone. */
+export const day = (date: string) =>
+  new Date(`${date}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+
+export const daysBetween = (from: string, to: string) =>
+  Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
+
+export const plural = (n: number, noun: string) => `${n} ${noun}${n === 1 ? "" : "s"}`;
+
+export const sentence = (key: string) =>
+  key.replaceAll("_", " ").replace(/^./, (c) => c.toUpperCase());
+
+export const AGENTS: Record<AgentName, string> = {
+  claude: "Claude",
+  gemini: "Gemini",
+  baseline: "keyword baseline",
+};
+
+/** "gemini-3.5-flash-lite" to "Gemini 3.5 Flash-Lite", and "claude-opus-5-6" to "Claude Opus 5.6". */
+export const modelName = (id: string | null) =>
+  id === null
+    ? "Keyword baseline"
+    : id
+        .replace(/-(\d+)-(\d+)$/, " $1.$2")
+        .replace(/^(\w+)-([\d.]+)-/, "$1 $2 ")
+        .replace(/^(claude)-/, "$1 ")
+        .replace(/\b[a-z]/g, (c) => c.toUpperCase());
 
 export const ACTIONS: Record<Action, string> = {
   refund: "Refund",

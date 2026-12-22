@@ -51,6 +51,7 @@ export interface Proposal {
   source: "agent" | "system";
   needs_manager: boolean;
   action: Action;
+  reason: string;
   order_id: string | null;
   items: { sku: string; name: string; quantity: number }[];
   amount_cents: number | null;
@@ -69,6 +70,7 @@ export interface TicketDetail {
 
 export interface Config {
   agents: { name: AgentName; missing: string | null }[];
+  today: string;
   manager_over_cents: number;
 }
 
@@ -100,6 +102,7 @@ export interface Evaluation {
   results: {
     id: string;
     category: string;
+    split: "dev" | "held_out";
     subject: string;
     correct: boolean;
     wrong_payout: boolean;
@@ -120,4 +123,25 @@ export async function api<T>(path: string, body?: unknown): Promise<T> {
     throw new Error(typeof detail === "string" ? detail : "Something went wrong. Try again.");
   }
   return response.json();
+}
+
+/** What the agent's get_order lookup returned. */
+export interface OrderFacts {
+  order_id: string;
+  status: string;
+  placed_on: string;
+  promised_by: string;
+  delivered_on: string | null;
+  days_since_delivery: number | null;
+  items: {
+    sku: string;
+    name: string;
+    quantity: number;
+    unit_price_cents: number;
+    final_sale: boolean;
+    quantity_already_paid_out: number;
+  }[];
+  shipping_fee_cents: number;
+  total_cents: number;
+  already_paid_out_cents: number;
 }

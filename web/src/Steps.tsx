@@ -1,5 +1,6 @@
+import { useEffect, useState } from "react";
 import type { Run, Step } from "./api";
-import { cost, duration } from "./format";
+import { cost, duration, modelName, plural, sentence } from "./format";
 
 const NAMES: Record<string, string> = {
   find_customer: "Looked up the customer",
@@ -10,66 +11,116 @@ const NAMES: Record<string, string> = {
 };
 
 function title(s: Step): string {
-  if (s.kind === "model") return "The model chose the next step";
+  if (s.kind === "model") return "Decided what to do next";
   if (s.kind === "check") return s.ok ? "Proposal passed the rule check" : "Rule check sent it back";
   const about = s.input?.order_id ?? (s.input?.query ? `“${s.input.query}”` : "");
   return `${NAMES[s.name] ?? s.name} ${about}`.trim();
 }
 
-function note(s: Step): string {
-  if (s.ok) return "";
-  const { problems, error, stop_reason } = s.output ?? {};
-  if (Array.isArray(problems)) return problems.join(" ");
-  return String(error ?? `Stopped: ${stop_reason}`);
+/** One line on what a step found, taken from its recorded output. */
+function finding(s: Step): string {
+  // Each tool has its own shape, and an older run may lack a field.
+  const out = (s.output ?? {}) as Record<string, any>;
+  if (Array.isArray(out.problems)) return out.problems.join(" ");
+  if (out.error) return String(out.error);
+  if (s.kind === "model") return s.ok ? "" : `Stopped: ${out.stop_reason}`;
+  switch (s.name) {
+    case "find_customer":
+      return out.found
+        ? `${out.name}, ${plural(out.refunds_in_last_90_days ?? 0, "refund")} in 90 days`
+        : "Not a known customer";
+    case "list_orders":
+      return plural(out.orders?.length ?? 0, "order");
+    case "get_order":
+      return out.days_since_delivery == null
+        ? sentence(out.status ?? "")
+        : `Delivered ${plural(out.days_since_delivery, "day")} ago`;
+    case "track_shipment":
+      return out.last_scan ? `${out.last_scan}, ${plural(out.days_since_last_scan, "day")} ago` : (out.note ?? "");
+    case "search_policies":
+      return (out.sections ?? []).map((x: { id: string }) => x.id).join(", ") || "Nothing found";
+    default:
+      return "";
+  }
 }
 
-export function Steps({ run }: { run: Run | null }) {
+function Elapsed() {
+  const [start] = useState(Date.now);
+  const [now, setNow] = useState(start);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 100);
+    return () => clearInterval(timer);
+  }, []);
+  return <>{((now - start) / 1000).toFixed(1)} s</>;
+}
+
+export function Steps({ run, running }: { run: Run | null; running: boolean }) {
   if (!run) {
     return (
-      <aside className="steps">
-        <h2>Run steps</h2>
-        <p>Run an agent to see each lookup, model call and rule check here.</p>
+      <aside className="steps empty">
+        <h2>Nothing to check yet</h2>
+        <p>Every lookup, model call and rule check will be listed here, with its time and cost.</p>
       </aside>
     );
   }
-  const longest = Math.max(1, ...run.steps.map((s) => s.duration_ms));
+  const total = Math.max(1, run.steps.reduce((sum, s) => sum + s.duration_ms, 0));
+  let before = 0;
   return (
     <aside className="steps">
-      <h2>Run steps</h2>
-      <p className="agent">{run.model ?? "Keyword baseline, no model"}</p>
-      {run.duration_ms !== null && (
-        <dl>
-          <div>
-            <dt>Cost</dt>
-            <dd>{cost(run.cost_usd)}</dd>
-          </div>
-          <div>
-            <dt>Time</dt>
-            <dd>{duration(run.duration_ms)}</dd>
-          </div>
-          <div>
-            <dt>Tokens</dt>
-            <dd>{(run.input_tokens + run.output_tokens).toLocaleString("en-US")}</dd>
-          </div>
-        </dl>
-      )}
+      <h2>How it got there</h2>
+      <p className="agent">{modelName(run.model)}</p>
+      <dl>
+        <div>
+          <dt>Time</dt>
+          <dd>{running ? <Elapsed /> : duration(run.duration_ms ?? total)}</dd>
+        </div>
+        <div>
+          <dt>Cost</dt>
+          <dd>{cost(running ? run.steps.reduce((sum, s) => sum + s.cost_usd, 0) : run.cost_usd)}</dd>
+        </div>
+        <div>
+          <dt>Tokens</dt>
+          <dd>
+            {run.steps
+              .reduce((sum, s) => sum + s.input_tokens + s.output_tokens, 0)
+              .toLocaleString("en-US")}
+          </dd>
+        </div>
+      </dl>
+      {run.error && <p className="alert">{run.error}</p>}
       <ol>
-        {run.steps.map((s) => (
-          <li key={s.id} className={`${s.kind} ${s.ok ? "" : "failed"}`}>
-            <details>
-              <summary>
-                <span>{title(s)}</span>
-                <span className="meta">
-                  {s.kind === "model" && `${cost(s.cost_usd)} · `}
-                  {duration(s.duration_ms)}
-                </span>
-                <span className="bar" style={{ width: `${(s.duration_ms / longest) * 100}%` }} />
-                {note(s) && <span className="note">{note(s)}</span>}
-              </summary>
-              <pre>{JSON.stringify({ input: s.input, output: s.output }, null, 2)}</pre>
-            </details>
+        {run.steps.map((s) => {
+          const left = (before / total) * 100;
+          before += s.duration_ms;
+          return (
+            <li key={s.id} className={`${s.kind} ${s.ok ? "" : "failed"}`}>
+              <details>
+                <summary>
+                  <span className="name">{title(s)}</span>
+                  <span className="time">{duration(s.duration_ms)}</span>
+                  {finding(s) && <span className="finding">{finding(s)}</span>}
+                  {!running && (
+                    <span className="lane">
+                      <i style={{ left: `${left}%`, width: `${(s.duration_ms / total) * 100}%` }} />
+                    </span>
+                  )}
+                </summary>
+                {s.kind === "model" && (
+                  <p>
+                    {s.input_tokens.toLocaleString("en-US")} tokens in,{" "}
+                    {s.output_tokens.toLocaleString("en-US")} out, {cost(s.cost_usd)}
+                  </p>
+                )}
+                <pre>{JSON.stringify({ input: s.input, output: s.output }, null, 2)}</pre>
+              </details>
+            </li>
+          );
+        })}
+        {running && (
+          <li className="now">
+            <span className="name">Working</span>
           </li>
-        ))}
+        )}
       </ol>
     </aside>
   );

@@ -1,8 +1,16 @@
-import { useCallback, useEffect, useState } from "react";
-import { api, type Config, type TicketRow } from "./api";
-import { ACTIONS, STATUSES, money } from "./format";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { api, type Config, type TicketRow, type TicketStatus } from "./api";
+import { ACTIONS, STATUSES, money, plural } from "./format";
+import { Scene } from "./gear";
 import { Results } from "./Results";
 import { Ticket } from "./Ticket";
+
+const FILTERS: { name: string; has: TicketStatus[] }[] = [
+  { name: "All", has: ["new", "running", "awaiting_review", "resolved", "manual"] },
+  { name: "Open", has: ["new", "running"] },
+  { name: "To review", has: ["awaiting_review"] },
+  { name: "Done", has: ["resolved", "manual"] },
+];
 
 function useHash() {
   const [hash, setHash] = useState(location.hash.slice(1));
@@ -18,7 +26,9 @@ export function App() {
   const hash = useHash();
   const [config, setConfig] = useState<Config | null>(null);
   const [tickets, setTickets] = useState<TicketRow[] | null>(null);
+  const [filter, setFilter] = useState(FILTERS[0]);
   const [error, setError] = useState("");
+  const list = useRef<HTMLUListElement>(null);
 
   const refresh = useCallback(
     () =>
@@ -35,35 +45,65 @@ export function App() {
     refresh();
   }, [refresh]);
 
+  const all = tickets ?? [];
+  const shown = all.filter((t) => filter.has.includes(t.status));
   const showResults = hash === "results";
-  const selected = tickets?.find((t) => t.id === hash) ?? null;
-  const waiting = tickets?.filter((t) => t.status === "awaiting_review").length ?? 0;
+  const selected = all.find((t) => t.id === hash) ?? null;
+  const count = (f: (typeof FILTERS)[number]) => all.filter((t) => f.has.includes(t.status)).length;
+
+  useEffect(() => {
+    list.current?.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest" });
+  }, [hash]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const typing = (e.target as HTMLElement).closest("input, textarea");
+      if (typing || e.metaKey || e.ctrlKey || e.altKey || (e.key !== "j" && e.key !== "k")) return;
+      const at = shown.findIndex((t) => t.id === hash);
+      const next = shown[at < 0 ? 0 : at + (e.key === "j" ? 1 : -1)];
+      if (next) location.hash = next.id;
+    };
+    addEventListener("keydown", onKey);
+    return () => removeEventListener("keydown", onKey);
+  });
+
+  // The next ticket that still needs someone, starting after the open one and wrapping round.
+  const at = all.findIndex((t) => t.id === hash);
+  const next = [...all.slice(at + 1), ...all.slice(0, Math.max(at, 0))].find(
+    (t) => t.status === "new" || t.status === "awaiting_review",
+  );
 
   return (
-    <>
-      <header className="top">
-        <strong>Deskhand</strong>
+    <div className={selected || showResults ? "shell inside" : "shell"}>
+      <header className="side">
+        <div className="brand">
+          <a href="#" aria-label="Deskhand home">
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <path d="M16 2c5 3 8 8 8 13s-3 10-8 15c-5-5-8-10-8-15S11 5 16 2z" fill="#b3aeff" />
+              <path d="M16 30C6 28 1 21 2 12c8 1 14 8 14 18z" fill="#8f89ff" />
+              <path d="M16 30c10-2 15-9 14-18-8 1-14 8-14 18z" fill="#ff6a2b" />
+            </svg>
+            Deskhand
+          </a>
+        </div>
         <nav aria-label="Main">
           <a href="#" aria-current={showResults ? undefined : "page"}>
-            Inbox{waiting > 0 && <span className="count">{waiting}</span>}
+            Inbox
           </a>
           <a href="#results" aria-current={showResults ? "page" : undefined}>
             Evaluation
           </a>
         </nav>
-        <span className="shop">Larkspur Outfitters · sample data</span>
-      </header>
-      {error && (
-        <p className="alert" role="alert">
-          {error}
-        </p>
-      )}
-      {showResults ? (
-        <Results />
-      ) : (
-        <main className={selected ? "inbox has-ticket" : "inbox"}>
-          <ul className="queue" aria-label="Tickets">
-            {tickets?.map((t) => (
+        <div className="queue">
+          <div className="filters" role="group" aria-label="Show tickets">
+            {FILTERS.map((f) => (
+              <button key={f.name} aria-pressed={f === filter} onClick={() => setFilter(f)}>
+                {f.name} <span>{count(f)}</span>
+              </button>
+            ))}
+          </div>
+          <ul ref={list} aria-label="Tickets">
+            {shown.map((t) => (
               <li key={t.id}>
                 <a href={`#${t.id}`} aria-current={t.id === hash ? "true" : undefined}>
                   <span className="who">{t.customer ?? t.sender}</span>
@@ -71,27 +111,53 @@ export function App() {
                   <span className="subject">{t.subject}</span>
                   {t.action && (
                     <span className="outcome">
-                      {ACTIONS[t.action]}
-                      {t.amount_cents ? ` ${money(t.amount_cents)}` : ""}
+                      {t.amount_cents ? money(t.amount_cents) : ACTIONS[t.action]}
                     </span>
                   )}
                 </a>
               </li>
             ))}
           </ul>
-          {selected && config ? (
-            <Ticket key={selected.id} id={selected.id} config={config} onChange={refresh} />
-          ) : (
-            <section className="welcome">
-              <h1>Pick a ticket to start</h1>
-              <p>
-                The agent looks up the order and the policy, then proposes one action. Nothing
-                happens to the order until you approve it.
-              </p>
-            </section>
-          )}
+          {tickets && shown.length === 0 && <p className="none">No tickets here right now.</p>}
+        </div>
+        <p className="keys">
+          <kbd>J</kbd> <kbd>K</kbd> to move between tickets
+        </p>
+      </header>
+
+      {error && (
+        <p className="alert global" role="alert">
+          {error}
+        </p>
+      )}
+      {showResults ? (
+        <Results />
+      ) : selected && config ? (
+        <Ticket
+          key={selected.id}
+          id={selected.id}
+          config={config}
+          next={next && next.id !== selected.id ? next : null}
+          onChange={refresh}
+        />
+      ) : (
+        <main className="welcome">
+          <Scene />
+          <div>
+            <h1>{next ? `${plural(count(FILTERS[1]) + count(FILTERS[2]), "ticket")} to clear today` : "The desk is clear"}</h1>
+            <p>
+              The agent reads the ticket, checks the order and the shop's policy, and proposes one
+              action. Nothing happens until you approve it.
+            </p>
+            {next && (
+              <a className="button primary" href={`#${next.id}`}>
+                Open {next.customer ?? next.sender}
+              </a>
+            )}
+          </div>
+          <small>Larkspur Outfitters is a made-up shop. All people and orders are samples.</small>
         </main>
       )}
-    </>
+    </div>
   );
 }
