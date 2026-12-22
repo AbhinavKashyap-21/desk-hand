@@ -6,5 +6,6 @@ __pycache__/
 *.db
 *.db-*
 .env
+evals/results/*.unfinished.jsonl
 node_modules/
 web/dist/

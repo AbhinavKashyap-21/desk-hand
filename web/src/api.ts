@@ -7,7 +7,7 @@ export type Action =
   | "escalate";
 
 export type TicketStatus = "new" | "running" | "awaiting_review" | "resolved" | "manual";
-export type AgentName = "claude" | "baseline";
+export type AgentName = "claude" | "gemini" | "baseline";
 
 export interface TicketRow {
   id: string;
@@ -68,8 +68,7 @@ export interface TicketDetail {
 }
 
 export interface Config {
-  claude_configured: boolean;
-  model: string;
+  agents: { name: AgentName; missing: string | null }[];
   manager_over_cents: number;
 }
 

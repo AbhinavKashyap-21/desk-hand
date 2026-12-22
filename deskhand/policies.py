@@ -29,7 +29,7 @@ def _words(text: str) -> list[str]:
 def sections() -> tuple[Section, ...]:
     out = []
     for path in sorted(config.POLICY_DIR.glob("*.md")):
-        text = path.read_text()
+        text = path.read_text(encoding="utf-8")
         heads = list(_HEADING.finditer(text))
         for head, following in zip(heads, [*heads[1:], None], strict=True):
             body = text[head.end() : following.start() if following else None].strip()

@@ -17,6 +17,10 @@ WEB_DIR = ROOT / "web" / "dist"
 TODAY = date(2026, 12, 15)
 
 MODEL = os.environ.get("DESKHAND_MODEL", "claude-opus-5-6")
+# Flash-Lite, because its free tier allows enough requests a day for the full evaluation.
+GEMINI_MODEL = os.environ.get("DESKHAND_GEMINI_MODEL", "gemini-3.5-flash-lite")
+# Requests per minute. The free tier allowed 15 in late 2026. 0 turns the pacing off.
+GEMINI_RPM = int(os.environ.get("DESKHAND_GEMINI_RPM", "12"))
 EFFORT = os.environ.get("DESKHAND_EFFORT", "medium")
 
 MAX_MODEL_CALLS = int(os.environ.get("DESKHAND_MAX_MODEL_CALLS", "12"))
@@ -34,3 +38,7 @@ def claude_configured() -> bool:
         return default_credentials() is not None
     except AnthropicError:
         return False
+
+
+def gemini_key() -> str | None:
+    return os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")

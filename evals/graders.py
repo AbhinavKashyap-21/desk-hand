@@ -51,7 +51,8 @@ def grade(conn: sqlite3.Connection, run_id: int, case: dict) -> dict:
         "gave_up": row["source"] == "system",
         "error": run["error"],
         "cost_usd": run["cost_usd"],
-        "duration_ms": run["duration_ms"],
+        # Time spent working, without the pauses that keep a run under a rate limit.
+        "duration_ms": sum(s["duration_ms"] for s in steps),
         "steps": len(steps),
     }
 

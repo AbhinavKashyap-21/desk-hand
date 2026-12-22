@@ -9,9 +9,16 @@ from deskhand import api, config
 @pytest.fixture
 def client(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "DB_PATH", tmp_path / "demo.db")
-    for name in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_PROFILE"):
+    for name in (
+        "ANTHROPIC_API_KEY",
+        "ANTHROPIC_AUTH_TOKEN",
+        "ANTHROPIC_PROFILE",
+        "GEMINI_API_KEY",
+        "GOOGLE_API_KEY",
+    ):
         monkeypatch.delenv(name, raising=False)
-    monkeypatch.setenv("HOME", str(tmp_path))  # hides any saved login
+    for name in ("HOME", "USERPROFILE"):  # hides any saved login
+        monkeypatch.setenv(name, str(tmp_path))
     with TestClient(api.app) as c:
         yield c
 
@@ -49,10 +56,17 @@ def test_claude_needs_a_key(client):
     assert client.get("/api/tickets/T-01").json()["ticket"]["status"] == "new"
 
 
-def test_an_api_key_turns_claude_on(client, monkeypatch):
-    assert client.get("/api/config").json()["claude_configured"] is False
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "test")
-    assert client.get("/api/config").json()["claude_configured"] is True
+@pytest.mark.parametrize(
+    ("agent", "key"), [("claude", "ANTHROPIC_API_KEY"), ("gemini", "GEMINI_API_KEY")]
+)
+def test_an_api_key_turns_a_model_on(client, monkeypatch, agent, key):
+    def missing():
+        listed = client.get("/api/config").json()["agents"]
+        return next(a["missing"] for a in listed if a["name"] == agent)
+
+    assert missing()
+    monkeypatch.setenv(key, "test")
+    assert missing() is None
 
 
 def test_unknown_ticket(client):

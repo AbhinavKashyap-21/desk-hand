@@ -472,7 +472,7 @@ tbody th {
   border-radius: 3px;
   background: var(--quiet);
 }
-.claude .track div {
+.model .track div {
   background: var(--blue);
 }
 

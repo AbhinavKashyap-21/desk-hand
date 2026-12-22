@@ -4,6 +4,8 @@ import logging
 import sqlite3
 
 import anthropic
+import httpx
+from google.genai import errors as gemini
 
 from . import audit, rules
 from .agents import Agent
@@ -12,6 +14,8 @@ from .recorder import Recorder
 from .tools import Toolbox
 
 log = logging.getLogger(__name__)
+
+UNEXPECTED = "The run hit an unexpected error. See the server log."
 
 
 class TicketBusy(Exception):
@@ -50,8 +54,10 @@ def run(conn: sqlite3.Connection, ticket_id: str, agent: Agent) -> int:
     try:
         stopped = agent.work(ticket, tools, recorder)
     except Exception as e:
-        log.exception("Run %s failed", recorder.run_id)
         stopped = error = describe(e)
+        # A provider's own message says enough. Anything else needs the full trace.
+        trace = error == UNEXPECTED
+        log.error("Run %s failed: %s", recorder.run_id, e, exc_info=trace)
 
     proposal, source = tools.accepted, "agent"
     if proposal is None:
@@ -93,8 +99,16 @@ def describe(e: Exception) -> str:
             return "The Claude API could not be reached."
         case anthropic.AnthropicError():
             return "The Claude client is not set up. Check the API key."
+        case gemini.ClientError(code=429):
+            return "The Gemini API limit was reached. The daily one resets at midnight Pacific."
+        case gemini.ClientError(code=400 | 401 | 403):
+            return f"The Gemini API rejected the request ({e.code}). Check the API key."
+        case gemini.APIError():
+            return f"The Gemini API returned an error ({e.code})."
+        case httpx.TransportError():
+            return "The Gemini API could not be reached."
         case _:
-            return "The run hit an unexpected error. See the server log."
+            return UNEXPECTED
 
 
 def recover(conn: sqlite3.Connection) -> None:

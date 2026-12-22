@@ -13,13 +13,34 @@ cd web && npm ci && npm run build && cd ..
 uv run uvicorn deskhand.api:app
 ```
 
-Open http://localhost:8000. The keyword baseline works straight away. To use Claude, sign in once and restart the server. Usage is billed to your Claude Console account.
+In Windows PowerShell:
+
+```powershell
+cd web; npm.cmd ci; npm.cmd run build; cd ..
+uv run uvicorn deskhand.api:app
+```
+
+Open http://localhost:8000. The keyword baseline works straight away. A model needs one of the setups below.
+
+### Gemini
+
+1. Create a key in [Google AI Studio](https://aistudio.google.com/app/api-keys).
+2. Copy `.env.example` to `.env` (`Copy-Item .env.example .env` in PowerShell), remove the `# ` in front of `GEMINI_API_KEY=` and paste the key after it. Git ignores `.env`.
+3. Start the server with `uv run --env-file .env uvicorn deskhand.api:app`.
+
+Google uses free-tier content to improve its products. The sample tickets are made up, so nothing private is sent.
+
+### Claude
+
+Sign in once and restart the server. Usage is billed to your Claude Console account.
 
 ```bash
 ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
 ```
 
-With Docker, copy `.env.example` to `.env` and put an API key in it:
+### Docker
+
+Put an API key in `.env` as above, then:
 
 ```bash
 docker build -t deskhand .
@@ -40,7 +61,8 @@ ticket -> agent loop <-> five read-only tools (customer, orders, tracking, polic
 
 | Part | File |
 |---|---|
-| Agent loop, prompt and limits | `deskhand/agents/claude.py` |
+| Agent loop, prompt and limits, shared by both models | `deskhand/agents/loop.py` |
+| What differs between the two APIs | `deskhand/agents/claude.py`, `deskhand/agents/gemini.py` |
 | Tools, scoped to the ticket's sender | `deskhand/tools.py` |
 | Shop rules in plain code | `deskhand/rules.py` |
 | Approval and the only code that changes an order | `deskhand/approvals.py` |
@@ -58,7 +80,9 @@ ticket -> agent loop <-> five read-only tools (customer, orders, tracking, polic
 
 **Every dead end reaches a person.** API errors, refusals, step limits and cost limits all turn into an escalation with the reason.
 
-**No agent framework.** The loop is about 50 lines, and its limits and records are the point of the project.
+**One loop, two models.** Claude and Gemini get the same prompt, tools, rules and limits, so their scores can be compared. A model file only sends one turn and reads the answer.
+
+**No agent framework.** The loop is about 40 lines, and its limits and records are the point of the project.
 
 ## Evaluation
 
@@ -66,15 +90,19 @@ There are 50 tickets with known right answers, 20 of them held out from prompt t
 
 ```bash
 uv run python -m evals.run --agent baseline
+uv run --env-file .env python -m evals.run --agent gemini
 uv run python -m evals.run --agent claude
 ```
 
-The Claude run is billed to your account. It stops starting new tickets once it has spent `--budget` dollars, which is 10 by default.
+A run stops starting new tickets once it has spent `--budget` dollars, which is 10 by default. If a rate limit or an error stops it part way, the finished tickets are kept. Run the same command with `--resume` to do the rest.
+
+**Gemini's free tier.** The default is `gemini-3.5-flash-lite`, because free limits on the larger Flash models can be too low for 50 tickets. Requests are spaced to 12 a minute (`DESKHAND_GEMINI_RPM`), so a full run should take roughly 20 to 25 minutes. Your project's real limits are on [this page](https://aistudio.google.com/rate-limit). Costs are shown at the paid price, even when the free tier charges nothing.
 
 | Agent | Correct | Held out | Right first try | Wrong payouts |
 |---|---|---|---|---|
 | Keyword baseline | 62% | 60% | 32% | 3 |
-| Claude | not run yet | | | |
+| Gemini 3.5 Flash-Lite | not run yet | | | |
+| Claude Opus 5.6 | not run yet | | | |
 
 A wrong payout is money or goods offered on a ticket where the right answer gives none. All three passed the rule check. For example, the baseline refunded a stove that had burned the customer, which should have gone to a specialist. This is why the rule check does not replace the reviewer.
 
@@ -96,4 +124,4 @@ uv run pytest
 uv run ruff check .
 ```
 
-The tests use the real Anthropic SDK with a scripted network layer, so they need no key.
+The tests use the real Anthropic and Google SDKs with a scripted network layer, so they need no key.

@@ -3,6 +3,12 @@ import { api, type AgentName, type Config, type TicketDetail } from "./api";
 import { Review } from "./Review";
 import { Steps } from "./Steps";
 
+const AGENTS: Record<AgentName, string> = {
+  claude: "Claude",
+  gemini: "Gemini",
+  baseline: "keyword baseline",
+};
+
 const EVENTS: Record<string, string> = {
   proposed: "proposed",
   approved: "approved",
@@ -56,6 +62,10 @@ export function Ticket({ id, config, onChange }: Props) {
   if (!data) return <section className="ticket">{error && <p className="alert">{error}</p>}</section>;
 
   const { ticket, customer, proposal, audit } = data;
+  const ready = config.agents.find((a) => a.missing === null);
+  // Only point out missing setup until one model works.
+  const missing =
+    ready?.name === "baseline" ? config.agents.flatMap((a) => (a.missing ? [a.missing] : [])) : [];
   const canRun = ["new", "awaiting_review", "manual"].includes(ticket.status);
 
   return (
@@ -72,17 +82,21 @@ export function Ticket({ id, config, onChange }: Props) {
 
         {canRun && (
           <div className="actions">
-            <button
-              className={proposal ? "" : "primary"}
-              disabled={!config.claude_configured}
-              onClick={() => run("claude")}
-            >
-              {proposal ? "Run Claude again" : "Run Claude"}
-            </button>
-            <button onClick={() => run("baseline")}>Run keyword baseline</button>
-            {!config.claude_configured && (
-              <p className="hint">To run Claude, add an Anthropic login or API key. The README shows how.</p>
-            )}
+            {config.agents.map((a) => (
+              <button
+                key={a.name}
+                className={a === ready && !proposal ? "primary" : ""}
+                disabled={a.missing !== null}
+                onClick={() => run(a.name)}
+              >
+                Run {AGENTS[a.name]}
+              </button>
+            ))}
+            {missing.map((text) => (
+              <p key={text} className="hint">
+                {text}
+              </p>
+            ))}
           </div>
         )}
         {error && (

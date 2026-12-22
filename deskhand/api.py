@@ -41,7 +41,7 @@ Conn = Annotated[sqlite3.Connection, Depends(get_conn)]
 
 
 class RunRequest(BaseModel):
-    agent: Literal["claude", "baseline"]
+    agent: Literal["claude", "gemini", "baseline"]
 
 
 class Approval(BaseModel):
@@ -60,8 +60,7 @@ class Rejection(BaseModel):
 @app.get("/api/config")
 def get_config() -> dict:
     return {
-        "claude_configured": config.claude_configured(),
-        "model": config.MODEL,
+        "agents": [{"name": n, "missing": agents.missing(n)} for n in agents.NAMES],
         "today": config.TODAY,
         "manager_over_cents": config.MANAGER_APPROVAL_OVER_CENTS,
     }
@@ -143,8 +142,8 @@ def _proposal(conn: sqlite3.Connection, run_id: int) -> dict | None:
 
 @app.post("/api/tickets/{ticket_id}/run", status_code=202)
 def start_run(ticket_id: str, request: RunRequest, conn: Conn) -> dict:
-    if request.agent == "claude" and not config.claude_configured():
-        raise HTTPException(409, "Claude needs an Anthropic login or API key.")
+    if missing := agents.missing(request.agent):
+        raise HTTPException(409, missing)
     agent = agents.make(request.agent)
     try:
         runner.claim(conn, ticket_id)
@@ -193,7 +192,7 @@ def list_evals() -> list[dict]:
     """The newest full evaluation of each agent and model."""
     newest: dict[str, dict] = {}
     for path in config.RESULTS_DIR.glob("*.json"):
-        result = json.loads(path.read_text())
+        result = json.loads(path.read_text(encoding="utf-8"))
         key = result["model"] or result["agent"]
         if result["complete"] and result["ran_at"] > newest.get(key, {}).get("ran_at", ""):
             newest[key] = result

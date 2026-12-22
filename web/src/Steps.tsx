@@ -10,7 +10,7 @@ const NAMES: Record<string, string> = {
 };
 
 function title(s: Step): string {
-  if (s.kind === "model") return "Claude chose the next step";
+  if (s.kind === "model") return "The model chose the next step";
   if (s.kind === "check") return s.ok ? "Proposal passed the rule check" : "Rule check sent it back";
   const about = s.input?.order_id ?? (s.input?.query ? `“${s.input.query}”` : "");
   return `${NAMES[s.name] ?? s.name} ${about}`.trim();

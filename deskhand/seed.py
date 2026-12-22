@@ -138,7 +138,9 @@ def load_shop(conn: sqlite3.Connection) -> None:
 
 def load_cases() -> list[dict]:
     path = config.ROOT / "evals" / "tickets.jsonl"
-    return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+    return [
+        json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()
+    ]
 
 
 def add_ticket(conn: sqlite3.Connection, case: dict) -> None:

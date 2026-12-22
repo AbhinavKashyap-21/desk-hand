@@ -17,7 +17,7 @@ export function Results() {
 
   if (error) return <p className="alert">{error}</p>;
   if (!evals) return null;
-  const claudeMissing = !evals.some((e) => e.agent === "claude");
+  const noModel = evals.every((e) => e.model === null);
   const best = evals.reduce<Evaluation | null>(
     (a, b) => (a && a.summary.all.correct >= b.summary.all.correct ? a : b),
     null,
@@ -35,10 +35,9 @@ export function Results() {
         Each ticket has a known right answer. A result counts only if the action, order, items and
         amount all match.
       </p>
-      {claudeMissing && (
+      {noModel && (
         <p className="notice">
-          Claude has not been evaluated yet. Run <code>python -m evals.run --agent claude</code> with
-          an API key to add it here.
+          No AI model has been evaluated yet. The README shows how to run one.
         </p>
       )}
 
@@ -83,7 +82,7 @@ export function Results() {
                   {groupName(c)} <small>{best.summary[c].tickets} tickets</small>
                 </h3>
                 {evals.map((e) => (
-                  <div key={label(e)} className={`row ${e.agent}`}>
+                  <div key={label(e)} className={e.model ? "row model" : "row"}>
                     <span>{label(e)}</span>
                     <div className="track">
                       <div style={{ width: percent(e.summary[c]?.correct ?? 0) }} />
