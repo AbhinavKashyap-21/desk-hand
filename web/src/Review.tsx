@@ -2,6 +2,7 @@ import { type ReactNode, useEffect, useState } from "react";
 import { api, type Config, type OrderFacts, type Proposal, type TicketRow } from "./api";
 import { ACTIONS, money, sentence } from "./format";
 import { Gear } from "./gear";
+import { Contours, Count, Petals, follow } from "./motion";
 
 const DECIDED = {
   approved: "Approved and carried out",
@@ -13,6 +14,7 @@ const DECIDED = {
 interface Props {
   proposal: Proposal;
   order: OrderFacts | undefined;
+  fresh: boolean;
   to: string;
   config: Config;
   next: TicketRow | null;
@@ -20,13 +22,14 @@ interface Props {
   children: ReactNode;
 }
 
-export function Review({ proposal: p, order, to, config, next, onDone, children }: Props) {
+export function Review({ proposal: p, order, fresh, to, config, next, onDone, children }: Props) {
   const [reply, setReply] = useState(p.reply);
   const [isManager, setIsManager] = useState(false);
   const [rejecting, setRejecting] = useState(false);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [justDecided, setJustDecided] = useState(false);
   const pending = p.status === "pending";
   const canApprove = pending && !busy && !!reply.trim() && (!p.needs_manager || isManager);
 
@@ -39,6 +42,7 @@ export function Review({ proposal: p, order, to, config, next, onDone, children 
         `/proposals/${p.id}/${path}`,
         path === "approve" ? { reviewer, is_manager: isManager, reply } : { reviewer, note },
       );
+      setJustDecided(true);
       onDone();
     } catch (e) {
       setError((e as Error).message);
@@ -65,12 +69,16 @@ export function Review({ proposal: p, order, to, config, next, onDone, children 
 
   return (
     <>
-      <article className={`tag ${pays ? "pays" : p.action}`}>
+      <article
+        className={`tag ${p.action} ${p.status} ${fresh ? "fresh" : ""} ${justDecided ? "now" : ""}`}
+        {...follow}
+      >
+        <Contours />
         <div className="facts">
           <h2>
             {p.amount_cents ? (
               <>
-                <b>{money(p.amount_cents)}</b> {ACTIONS[p.action].toLowerCase()}
+                <b>{fresh ? <Count to={p.amount_cents} show={(n) => money(Math.round(n))} /> : money(p.amount_cents)}</b> {ACTIONS[p.action].toLowerCase()}
               </>
             ) : (
               <b>{ACTIONS[p.action]}</b>
@@ -83,6 +91,12 @@ export function Review({ proposal: p, order, to, config, next, onDone, children 
             <Gear key={x} name={x} />
           ))}
         </div>
+        {(p.status === "approved" || p.status === "rejected") && (
+          <span className="stamp" aria-hidden="true">
+            {p.status === "approved" ? "Approved" : "Rejected"}
+          </span>
+        )}
+        {justDecided && p.status === "approved" && <Petals />}
       </article>
 
       <section className="why">

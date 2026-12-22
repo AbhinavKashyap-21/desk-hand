@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { type CSSProperties, useEffect, useState } from "react";
 import type { Run, Step } from "./api";
 import { cost, duration, modelName, plural, sentence } from "./format";
 
@@ -54,7 +54,22 @@ function Elapsed() {
   return <>{((now - start) / 1000).toFixed(1)} s</>;
 }
 
-export function Steps({ run, running }: { run: Run | null; running: boolean }) {
+export function Steps({ run: recorded, running: live }: { run: Run | null; running: boolean }) {
+  // During a replay, how many recorded steps have been played.
+  const [played, setPlayed] = useState<number | null>(null);
+  const next = played === null ? undefined : recorded?.steps[played];
+
+  useEffect(() => {
+    if (played === null) return;
+    // Quick steps are slowed down enough to read, and long waits are shortened.
+    const wait = next ? Math.min(1500, Math.max(450, next.duration_ms)) : 500;
+    const timer = setTimeout(() => setPlayed(next ? played + 1 : null), wait);
+    return () => clearTimeout(timer);
+  }, [played, next]);
+
+  const running = live || played !== null;
+  const run =
+    recorded && played !== null ? { ...recorded, steps: recorded.steps.slice(0, played) } : recorded;
   if (!run) {
     return (
       <aside className="steps empty">
@@ -67,12 +82,23 @@ export function Steps({ run, running }: { run: Run | null; running: boolean }) {
   let before = 0;
   return (
     <aside className="steps">
-      <h2>How it got there</h2>
+      <div className="title">
+        <h2>How it got there</h2>
+        {!live && (
+          <button className="quiet" onClick={() => setPlayed(played === null ? 0 : null)}>
+            {played === null ? "Replay" : "Stop"}
+          </button>
+        )}
+      </div>
       <p className="agent">{modelName(run.model)}</p>
       <dl>
         <div>
           <dt>Time</dt>
-          <dd>{running ? <Elapsed /> : duration(run.duration_ms ?? total)}</dd>
+          <dd>{live ? (
+              <Elapsed />
+            ) : (
+              duration(played === null ? (run.duration_ms ?? total) : played && total)
+            )}</dd>
         </div>
         <div>
           <dt>Cost</dt>
@@ -89,11 +115,15 @@ export function Steps({ run, running }: { run: Run | null; running: boolean }) {
       </dl>
       {run.error && <p className="alert">{run.error}</p>}
       <ol>
-        {run.steps.map((s) => {
+        {run.steps.map((s, i) => {
           const left = (before / total) * 100;
           before += s.duration_ms;
           return (
-            <li key={s.id} className={`${s.kind} ${s.ok ? "" : "failed"}`}>
+            <li
+              key={s.id}
+              className={`${s.kind} ${s.ok ? "" : "failed"}`}
+              style={{ "--i": live ? 0 : i } as CSSProperties}
+            >
               <details>
                 <summary>
                   <span className="name">{title(s)}</span>

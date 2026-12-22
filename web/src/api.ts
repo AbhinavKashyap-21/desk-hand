@@ -65,6 +65,7 @@ export interface TicketDetail {
   customer: { name: string; email: string } | null;
   run: Run | null;
   proposal: Proposal | null;
+  runs: RunSummary[];
   audit: { actor: string; event: string; detail: string | null; created_at: string }[];
 }
 
@@ -144,4 +145,39 @@ export interface OrderFacts {
   shipping_fee_cents: number;
   total_cents: number;
   already_paid_out_cents: number;
+}
+
+/** One finished run, for comparing agents on the same ticket. */
+export interface RunSummary {
+  id: number;
+  agent: AgentName;
+  model: string | null;
+  duration_ms: number;
+  cost_usd: number;
+  sent_back: number;
+  outcome: Outcome;
+}
+
+export interface Customer {
+  name: string;
+  email: string;
+  orders: { id: string; status: string; items: { sku: string; name: string; quantity: number }[] }[];
+}
+
+export interface Stats {
+  decisions: Partial<Record<Proposal["status"], number>>;
+  actions: Partial<Record<Action, number>>;
+  paid_cents: number;
+  caught: { problem: string; times: number }[];
+  agents: {
+    agent: AgentName;
+    model: string | null;
+    runs: number;
+    median_ms: number;
+    mean_cost_usd: number;
+    total_cost_usd: number;
+    approved: number;
+    rejected: number;
+    sent_back: number;
+  }[];
 }

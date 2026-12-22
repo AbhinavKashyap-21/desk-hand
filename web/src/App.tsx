@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, type Config, type TicketRow, type TicketStatus } from "./api";
 import { ACTIONS, STATUSES, money, plural } from "./format";
+import { Compose } from "./Compose";
 import { Scene } from "./gear";
+import { Count, follow } from "./motion";
+import { Overview } from "./Overview";
 import { Results } from "./Results";
 import { Ticket } from "./Ticket";
 
@@ -10,6 +13,11 @@ const FILTERS: { name: string; has: TicketStatus[] }[] = [
   { name: "Open", has: ["new", "running"] },
   { name: "To review", has: ["awaiting_review"] },
   { name: "Done", has: ["resolved", "manual"] },
+];
+
+const PAGES = [
+  { hash: "overview", name: "Overview", Page: Overview },
+  { hash: "results", name: "Evaluation", Page: Results },
 ];
 
 function useHash() {
@@ -33,27 +41,40 @@ export function App() {
   const refresh = useCallback(
     () =>
       api<TicketRow[]>("/tickets")
-        .then(setTickets)
+        .then((found) => {
+          setTickets(found);
+          setError("");
+        })
         .catch((e: Error) => setError(e.message)),
     [],
   );
 
   useEffect(() => {
-    api<Config>("/config")
-      .then(setConfig)
-      .catch((e: Error) => setError(e.message));
-    refresh();
+    const load = () => {
+      api<Config>("/config")
+        .then(setConfig)
+        .catch((e: Error) => setError(e.message));
+      refresh();
+    };
+    load();
+    // Coming back to the page picks up a key that was added in the meantime.
+    addEventListener("focus", load);
+    return () => removeEventListener("focus", load);
   }, [refresh]);
 
   const all = tickets ?? [];
   const shown = all.filter((t) => filter.has.includes(t.status));
-  const showResults = hash === "results";
+  const page = PAGES.find((p) => p.hash === hash);
   const selected = all.find((t) => t.id === hash) ?? null;
   const count = (f: (typeof FILTERS)[number]) => all.filter((t) => f.has.includes(t.status)).length;
 
   useEffect(() => {
-    list.current?.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest" });
-  }, [hash]);
+    const current = list.current?.querySelector<HTMLElement>("a[aria-current]");
+    current?.scrollIntoView({ block: "nearest" });
+    // The highlight is one element that glides from row to row.
+    list.current?.style.setProperty("--top", `${current?.offsetTop ?? 0}px`);
+    list.current?.style.setProperty("--height", `${current?.offsetHeight ?? 0}px`);
+  }, [hash, tickets, filter]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -67,6 +88,7 @@ export function App() {
     return () => removeEventListener("keydown", onKey);
   });
 
+  const open = count(FILTERS[1]) + count(FILTERS[2]);
   // The next ticket that still needs someone, starting after the open one and wrapping round.
   const at = all.findIndex((t) => t.id === hash);
   const next = [...all.slice(at + 1), ...all.slice(0, Math.max(at, 0))].find(
@@ -74,7 +96,7 @@ export function App() {
   );
 
   return (
-    <div className={selected || showResults ? "shell inside" : "shell"}>
+    <div className={selected || page || hash === "new" ? "shell inside" : "shell"}>
       <header className="side">
         <div className="brand">
           <a href="#" aria-label="Deskhand home">
@@ -87,12 +109,14 @@ export function App() {
           </a>
         </div>
         <nav aria-label="Main">
-          <a href="#" aria-current={showResults ? undefined : "page"}>
+          <a href="#" aria-current={page ? undefined : "page"}>
             Inbox
           </a>
-          <a href="#results" aria-current={showResults ? "page" : undefined}>
-            Evaluation
-          </a>
+          {PAGES.map((p) => (
+            <a key={p.hash} href={`#${p.hash}`} aria-current={p === page ? "page" : undefined}>
+              {p.name}
+            </a>
+          ))}
         </nav>
         <div className="queue">
           <div className="filters" role="group" aria-label="Show tickets">
@@ -111,6 +135,7 @@ export function App() {
                   <span className="subject">{t.subject}</span>
                   {t.action && (
                     <span className="outcome">
+                      <i className={`dot ${t.action}`} />
                       {t.amount_cents ? money(t.amount_cents) : ACTIONS[t.action]}
                     </span>
                   )}
@@ -120,9 +145,14 @@ export function App() {
           </ul>
           {tickets && shown.length === 0 && <p className="none">No tickets here right now.</p>}
         </div>
-        <p className="keys">
-          <kbd>J</kbd> <kbd>K</kbd> to move between tickets
-        </p>
+        <div className="keys">
+          <a className="button" href="#new">
+            Write a ticket
+          </a>
+          <span title="Move between tickets">
+            <kbd>J</kbd> <kbd>K</kbd>
+          </span>
+        </div>
       </header>
 
       {error && (
@@ -130,8 +160,10 @@ export function App() {
           {error}
         </p>
       )}
-      {showResults ? (
-        <Results />
+      {page ? (
+        <page.Page />
+      ) : hash === "new" && config ? (
+        <Compose config={config} onSent={refresh} />
       ) : selected && config ? (
         <Ticket
           key={selected.id}
@@ -141,10 +173,18 @@ export function App() {
           onChange={refresh}
         />
       ) : (
-        <main className="welcome">
+        <main className="welcome" {...follow}>
           <Scene />
           <div>
-            <h1>{next ? `${plural(count(FILTERS[1]) + count(FILTERS[2]), "ticket")} to clear today` : "The desk is clear"}</h1>
+            <h1>
+              {next ? (
+                <>
+                  <Count to={open} show={(n) => plural(Math.round(n), "ticket")} /> to clear today
+                </>
+              ) : (
+                "The desk is clear"
+              )}
+            </h1>
             <p>
               The agent reads the ticket, checks the order and the shop's policy, and proposes one
               action. Nothing happens until you approve it.

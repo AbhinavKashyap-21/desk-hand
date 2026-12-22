@@ -1,14 +1,17 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   api,
   type AgentName,
   type Config,
   type OrderFacts,
+  type Run,
   type TicketDetail,
   type TicketRow,
 } from "./api";
 import { AGENTS, sentence } from "./format";
+import { Trail } from "./motion";
 import { Order } from "./Order";
+import { Runs } from "./Runs";
 import { Review } from "./Review";
 import { Steps } from "./Steps";
 
@@ -29,7 +32,12 @@ interface Props {
 export function Ticket({ id, config, next, onChange }: Props) {
   const [data, setData] = useState<TicketDetail | null>(null);
   const [error, setError] = useState("");
+  const [earlier, setEarlier] = useState<Run | null>(null);
+  const [queued, setQueued] = useState<AgentName | null>(null);
   const running = data?.ticket.status === "running";
+  // A proposal gets its full entrance only for someone who watched the run.
+  const watched = useRef(false);
+  if (running) watched.current = true;
 
   const load = useCallback(
     () =>
@@ -54,6 +62,7 @@ export function Ticket({ id, config, next, onChange }: Props) {
 
   async function run(agent: AgentName) {
     setError("");
+    setEarlier(null);
     try {
       await api(`/tickets/${id}/run`, { agent });
       onChange();
@@ -61,6 +70,20 @@ export function Ticket({ id, config, next, onChange }: Props) {
       setError((e as Error).message);
     }
     await load();
+  }
+
+  // "Compare" runs the baseline first, so the model's proposal is the one left to review.
+  useEffect(() => {
+    if (queued && data && !running && data.run?.agent === "baseline") {
+      setQueued(null);
+      run(queued);
+    }
+  });
+
+  function pick(runId: number) {
+    api<Run>(`/runs/${runId}`)
+      .then(setEarlier)
+      .catch((e: Error) => setError(e.message));
   }
 
   if (!data) return <main className="ticket">{error && <p className="alert">{error}</p>}</main>;
@@ -100,6 +123,17 @@ export function Ticket({ id, config, next, onChange }: Props) {
             {proposal && a.name === data.run?.agent && " again"}
           </button>
         ))}
+        {ready && ready.name !== "baseline" && (
+          <button
+            className={proposal ? "quiet" : ""}
+            onClick={async () => {
+              await run("baseline");
+              setQueued(ready.name);
+            }}
+          >
+            Compare both
+          </button>
+        )}
       </div>
       {agents.map((a) => a.missing && <p key={a.name} className="hint">{a.missing}</p>)}
     </div>
@@ -129,7 +163,7 @@ export function Ticket({ id, config, next, onChange }: Props) {
           <div className="working" role="status">
             <strong>{sentence(AGENTS[data.run?.agent ?? "baseline"])} is working on it</strong>
             <span>You can watch each step as it happens. The proposal will appear here.</span>
-            <i />
+            <Trail steps={data.run?.steps.length ?? 0} />
           </div>
         )}
 
@@ -138,6 +172,7 @@ export function Ticket({ id, config, next, onChange }: Props) {
             key={proposal.id}
             proposal={proposal}
             order={order}
+            fresh={watched.current}
             to={name}
             config={config}
             next={next}
@@ -150,6 +185,9 @@ export function Ticket({ id, config, next, onChange }: Props) {
           </Review>
         )}
         {proposal && runButtons}
+        {data.runs.length > 1 && !running && (
+          <Runs runs={data.runs} current={(earlier ?? data.run)?.id} onPick={pick} />
+        )}
 
         {audit.length > 0 && (
           <section className="history">
@@ -166,7 +204,7 @@ export function Ticket({ id, config, next, onChange }: Props) {
           </section>
         )}
       </main>
-      <Steps run={data.run} running={running} />
+      <Steps key={(earlier ?? data.run)?.id} run={earlier ?? data.run} running={running} />
     </>
   );
 }

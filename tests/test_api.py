@@ -78,3 +78,42 @@ def test_evals_come_from_saved_results(client):
         r["complete"] and r["summary"]["all"]["tickets"] == 50
         for r in client.get("/api/evals").json()
     )
+
+
+def test_write_a_ticket_and_run_it(client):
+    maya = next(c for c in client.get("/api/customers").json() if c["name"] == "Maya Torres")
+    assert maya["orders"][0]["id"] == "LO-1001"
+    ticket = {
+        "sender": maya["email"],
+        "subject": "Socks",
+        "body": "Unopened. Refund LO-1001 socks.",
+    }
+    ids = [client.post("/api/tickets", json=ticket).json()["id"] for _ in range(2)]
+    assert ids == ["N-1", "N-2"]
+    assert [t["id"] for t in client.get("/api/tickets").json()][:3] == ["N-2", "N-1", "T-01"]
+    assert run_baseline(client, "N-1")["customer"]["name"] == "Maya Torres"
+    assert client.post("/api/tickets", json={**ticket, "body": ""}).status_code == 422
+
+
+def test_runs_are_kept_for_comparison_and_replay(client):
+    run_baseline(client, "T-01")
+    runs = run_baseline(client, "T-01")["runs"]
+    assert [r["outcome"]["amount_cents"] for r in runs] == [3600, 3600]
+    first = client.get(f"/api/runs/{runs[0]['id']}").json()
+    assert first["steps"][-1]["name"] == "propose_action"
+    assert client.get("/api/runs/999").status_code == 404
+
+
+def test_overview(client):
+    empty = client.get("/api/stats").json()
+    assert empty["agents"] == [] and empty["paid_cents"] == 0
+    run_baseline(client, "T-01")
+    proposal = run_baseline(client, "T-01")["proposal"]
+    run_baseline(client, "T-09")  # tries a final sale item twice before it gives up
+    client.post(f"/api/proposals/{proposal['id']}/approve", json={"reviewer": "Sam", "reply": "Ok"})
+    s = client.get("/api/stats").json()
+    assert s["decisions"] == {"approved": 1, "pending": 1}  # the replaced proposal is left out
+    assert s["paid_cents"] == 3600
+    assert s["caught"][0]["times"] == 2
+    [agent] = s["agents"]
+    assert (agent["runs"], agent["approved"], agent["sent_back"]) == (3, 1, 2)

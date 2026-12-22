@@ -166,6 +166,7 @@ function Larkspur({ x, y, scale }: { x: number; y: number; scale: number }) {
   // Pairs of petals that get smaller towards the tip.
   return (
     <g transform={`translate(${x} ${y}) scale(${scale})`}>
+      <g className="sway" style={{ animationDelay: `${-x / 90}s` }}>
       <path d="M0 0c-3-60 2-120 0-210" stroke="#2f7a63" strokeWidth="5" fill="none" />
       <path d="M0-20c-22-4-32-18-34-34 18 2 30 12 34 34zM0-34c20-6 28-18 30-32-16 2-26 12-30 32z" fill="#2f7a63" />
       {[0, 1, 2, 3, 4, 5, 6].map((i) => (
@@ -176,48 +177,73 @@ function Larkspur({ x, y, scale }: { x: number; y: number; scale: number }) {
           <circle cy="-8" r="4" fill={W} />
         </g>
       ))}
+      </g>
     </g>
   );
 }
 
-/** The opening picture: a lit tent at dusk with larkspur in the foreground. */
+const STARS = [
+  [860, 70], [905, 170], [1010, 60], [1100, 250], [820, 230], [1160, 200], [700, 40], [955, 120],
+  [560, 60], [1030, 190], [420, 30], [1180, 40],
+];
+
+/** The opening picture: a lit tent at sunset with larkspur in the foreground. */
 export function Scene() {
   return (
     <svg className="scene" viewBox="0 0 1200 700" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
       <defs>
         <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#2a2570" />
-          <stop offset="1" stopColor="#7a6fe8" />
+          <stop offset="0" stopColor="#1c1147" />
+          <stop offset=".3" stopColor="#5a2391" />
+          <stop offset=".52" stopColor="#d62f7f" />
+          <stop offset=".7" stopColor="#ff7a45" />
+          <stop offset=".85" stopColor="#ffc24b" />
         </linearGradient>
         <linearGradient id="glow" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#ff8a3d" />
-          <stop offset="1" stopColor="#ffc24b" />
+          <stop offset="1" stopColor="#ffd36b" />
         </linearGradient>
+        <radialGradient id="light">
+          <stop offset="0" stopColor="#ffd36b" stopOpacity=".75" />
+          <stop offset="1" stopColor="#ffb14b" stopOpacity="0" />
+        </radialGradient>
       </defs>
       <path fill="url(#sky)" d="M0 0h1200v700H0z" />
-      {[[860, 70], [905, 170], [1010, 60], [1100, 250], [820, 250], [1160, 200]].map(
-        ([x, y], i) => (
-          <circle key={x} cx={x} cy={y} r={i % 3 ? 2 : 3.5} fill={W} />
-        ),
-      )}
-      <circle cx="1100" cy="130" r="46" fill="#fff1cf" />
-      <path d="M0 470 150 380l120 60 190-150 170 130 150-170 190 190 90-60 140 110v230H0z" fill="#6057cf" />
-      <path d="m780 250 190 190-70 10-60-50-40 30z" fill="#7d75e6" />
-      <path d="m460 290 170 130-60 14-60-40-30 20z" fill="#7d75e6" />
-      <path d="M0 540c160-70 300-50 460-10s330 20 480-30 200-20 260 0v200H0z" fill="#3b3496" />
-      <path d="M0 610c220-60 420-20 640-10s380-50 560-30v130H0z" fill="#262163" />
-      <g transform="translate(760 432)">
-        <ellipse cx="120" cy="172" rx="190" ry="16" fill="#1a1748" />
-        <path d="M120 0-30 170h300z" fill="url(#glow)" />
-        <path d="m120 0 150 170H176z" fill={o} />
-        <path d="M120 58 68 170h104z" fill="#fff1cf" />
-        <path d="M120 58 68 170h34z" fill={O} />
-        <path d="M120 0v-22" stroke="#1a1748" strokeWidth="6" />
+      <g className="stars">
+        {STARS.map(([x, y], i) => (
+          <circle key={x} cx={x} cy={y} r={i % 3 ? 2 : 3.5} style={{ animationDelay: `${-i * 0.7}s` }} />
+        ))}
+        <path className="shooting" d="M0 0h90" />
       </g>
-      <path d="M0 668c300-36 800-30 1200-6v38H0z" fill="#17143f" />
-      <Larkspur x={1085} y={706} scale={1.35} />
-      <Larkspur x={1165} y={712} scale={1} />
-      <Larkspur x={1015} y={712} scale={0.8} />
+      <g className="layer moon">
+        <circle cx="1100" cy="130" r="46" fill="#fff1cf" />
+      </g>
+      <g className="layer far">
+        <path d="M-60 470 150 380l120 60 190-150 170 130 150-170 190 190 90-60 200 130v280H-60z" fill="#7a2a94" />
+        <path d="m780 250 190 190-70 10-60-50-40 30z" fill="#ff8f6b" />
+        <path d="m460 290 170 130-60 14-60-40-30 20z" fill="#ff8f6b" />
+      </g>
+      <g className="layer mid">
+        <path d="M-60 560c180-90 360-70 520-30s330 20 480-30 220-20 340 0v240H-60z" fill="#4d1f7d" />
+      </g>
+      <g className="layer near">
+        <path d="M-60 625c240-75 480-35 700-25s380-50 640-30v170H-60z" fill="#33165f" />
+        <circle className="lamp" cx="880" cy="560" r="270" fill="url(#light)" />
+        <g transform="translate(760 432)">
+          <ellipse cx="120" cy="172" rx="190" ry="16" fill="#1f0d42" />
+          <path d="M120 0-30 170h300z" fill="url(#glow)" />
+          <path d="m120 0 150 170H176z" fill={o} />
+          <path d="M120 58 68 170h104z" fill="#fff1cf" />
+          <path d="M120 58 68 170h34z" fill={O} />
+          <path d="M120 0v-22" stroke="#1f0d42" strokeWidth="6" />
+        </g>
+      </g>
+      <g className="layer front">
+        <path d="M-60 672c300-36 860-34 1320-10v78H-60z" fill="#1c0d3d" />
+        <Larkspur x={1085} y={716} scale={1.35} />
+        <Larkspur x={1165} y={722} scale={1} />
+        <Larkspur x={1015} y={722} scale={0.8} />
+      </g>
     </svg>
   );
 }

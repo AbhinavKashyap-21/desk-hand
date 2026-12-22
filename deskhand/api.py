@@ -11,7 +11,7 @@ from fastapi import Depends, FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import agents, approvals, config, db, policies, runner, seed, shop
+from . import agents, approvals, config, db, policies, runner, seed, shop, stats
 
 pool = ThreadPoolExecutor(max_workers=4)
 
@@ -44,6 +44,12 @@ class RunRequest(BaseModel):
     agent: Literal["claude", "gemini", "baseline"]
 
 
+class NewTicket(BaseModel):
+    sender: str = Field(min_length=3, max_length=200)
+    subject: str = Field(min_length=1, max_length=200)
+    body: str = Field(min_length=1, max_length=5000)
+
+
 class Approval(BaseModel):
     reviewer: str = Field(min_length=1, max_length=80)
     # The demo has no logins, so the reviewer states their role. A real deployment must take both
@@ -71,7 +77,9 @@ def list_tickets(conn: Conn) -> list[dict]:
     rows = conn.execute(
         "SELECT t.id, t.sender, t.subject, t.status, c.name AS customer, "
         "(SELECT body FROM proposals p WHERE p.ticket_id = t.id ORDER BY id DESC LIMIT 1) AS body "
-        "FROM tickets t LEFT JOIN customers c ON lower(c.email) = lower(t.sender) ORDER BY t.id"
+        "FROM tickets t LEFT JOIN customers c ON lower(c.email) = lower(t.sender) "
+        # Tickets written in the app come first, newest at the top.
+        "ORDER BY t.id LIKE 'T-%', CASE WHEN t.id LIKE 'T-%' THEN 0 ELSE -t.rowid END, t.id"
     )
     out = []
     for r in rows:
@@ -82,6 +90,43 @@ def list_tickets(conn: Conn) -> list[dict]:
         ticket["amount_cents"] = proposal and proposal["amount_cents"]
         out.append(ticket)
     return out
+
+
+@app.post("/api/tickets", status_code=201)
+def add_ticket(new: NewTicket, conn: Conn) -> dict:
+    conn.execute("BEGIN IMMEDIATE")
+    count = conn.execute("SELECT count(*) FROM tickets WHERE id LIKE 'N-%'").fetchone()[0]
+    case = {"id": f"N-{count + 1}", "from": new.sender, "subject": new.subject, "body": new.body}
+    seed.add_ticket(conn, case)
+    conn.execute("COMMIT")
+    return {"id": case["id"]}
+
+
+@app.get("/api/customers")
+def list_customers(conn: Conn) -> list[dict]:
+    """The sample customers and what they ordered, for writing a ticket as one of them."""
+    return [
+        {
+            "name": c["name"],
+            "email": c["email"],
+            "orders": [
+                {
+                    "id": o.id,
+                    "status": o.status,
+                    "items": [
+                        {"sku": x.sku, "name": x.name, "quantity": x.quantity} for x in o.lines
+                    ],
+                }
+                for o in shop.orders_for(conn, c["id"])
+            ],
+        }
+        for c in conn.execute("SELECT * FROM customers ORDER BY name").fetchall()
+    ]
+
+
+@app.get("/api/stats")
+def get_stats(conn: Conn) -> dict:
+    return stats.overview(conn)
 
 
 @app.get("/api/tickets/{ticket_id}")
@@ -98,6 +143,7 @@ def get_ticket(ticket_id: str, conn: Conn) -> dict:
         "customer": customer and {"name": customer["name"], "email": customer["email"]},
         "run": run and _run(conn, run),
         "proposal": run and _proposal(conn, run["id"]),
+        "runs": _summaries(conn, ticket_id),
         "audit": [
             dict(r)
             for r in conn.execute(
@@ -107,6 +153,31 @@ def get_ticket(ticket_id: str, conn: Conn) -> dict:
             )
         ],
     }
+
+
+@app.get("/api/runs/{run_id}")
+def get_run(run_id: int, conn: Conn) -> dict:
+    run = conn.execute("SELECT * FROM runs WHERE id = ?", (run_id,)).fetchone()
+    if run is None:
+        raise HTTPException(404, "Run not found.")
+    return _run(conn, run)
+
+
+def _summaries(conn: sqlite3.Connection, ticket_id: str) -> list[dict]:
+    """One line for each finished run on a ticket, so that agents can be compared."""
+    out = []
+    for r in conn.execute(
+        "SELECT r.id, r.agent, r.model, r.duration_ms, r.cost_usd, p.body, "
+        "(SELECT count(*) FROM steps s WHERE s.run_id = r.id AND s.kind = 'check' AND s.ok = 0) "
+        "AS sent_back FROM runs r JOIN proposals p ON p.run_id = r.id "
+        "WHERE r.ticket_id = ? ORDER BY r.id",
+        (ticket_id,),
+    ):
+        run = dict(r)
+        body = json.loads(run.pop("body"))
+        keep = ("action", "order_id", "items", "amount_cents")
+        out.append({**run, "outcome": {k: body[k] for k in keep}})
+    return out
 
 
 def _run(conn: sqlite3.Connection, run: sqlite3.Row) -> dict:

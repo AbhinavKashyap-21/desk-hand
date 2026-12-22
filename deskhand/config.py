@@ -8,6 +8,21 @@ from anthropic import AnthropicError
 from anthropic.lib.credentials import default_credentials
 
 ROOT = Path(__file__).resolve().parent.parent
+
+
+def load_env(path: Path) -> None:
+    """Read `.env`, so a key works however the app was started. Real variables win."""
+    if not path.exists():
+        return
+    # Notepad can save a byte order mark, which "utf-8-sig" skips.
+    for line in path.read_text(encoding="utf-8-sig").splitlines():
+        name, found, value = line.partition("=")
+        value = value.strip().strip("\"'")
+        if found and value and not name.lstrip().startswith("#"):
+            os.environ.setdefault(name.strip(), value)
+
+
+load_env(ROOT / ".env")
 DB_PATH = Path(os.environ.get("DESKHAND_DB", ROOT / "deskhand.db"))
 POLICY_DIR = ROOT / "policies"
 RESULTS_DIR = ROOT / "evals" / "results"

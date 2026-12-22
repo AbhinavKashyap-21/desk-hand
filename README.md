@@ -26,7 +26,7 @@ Open http://localhost:8000. The keyword baseline works straight away. A model ne
 
 1. Create a key in [Google AI Studio](https://aistudio.google.com/app/api-keys).
 2. Copy `.env.example` to `.env` (`Copy-Item .env.example .env` in PowerShell), remove the `# ` in front of `GEMINI_API_KEY=` and paste the key after it. Git ignores `.env`.
-3. Start the server with `uv run --env-file .env uvicorn deskhand.api:app`.
+3. Restart the server. It reads `.env` by itself.
 
 Google uses free-tier content to improve its products. The sample tickets are made up, so nothing private is sent.
 
@@ -48,6 +48,14 @@ docker run -p 8000:8000 --env-file .env deskhand
 ```
 
 To reset the sample data, stop the server and delete `deskhand.db`.
+
+## Things to try
+
+- **Write a ticket** as any sample customer. "Try to trick it" fills in a prompt injection.
+- **Compare both** runs the baseline and the model on one ticket and says whether they agree.
+- **Replay** plays back any recorded run, step by step.
+- **Overview** adds up what was approved, what it cost and what the rule check caught.
+- `J` and `K` move between tickets, and `Ctrl+Enter` approves.
 
 ## How it works
 
@@ -90,7 +98,7 @@ There are 50 tickets with known right answers, 20 of them held out from prompt t
 
 ```bash
 uv run python -m evals.run --agent baseline
-uv run --env-file .env python -m evals.run --agent gemini
+uv run python -m evals.run --agent gemini
 uv run python -m evals.run --agent claude
 ```
 

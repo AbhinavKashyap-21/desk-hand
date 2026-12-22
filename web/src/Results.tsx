@@ -1,6 +1,7 @@
 import { type CSSProperties, useEffect, useState } from "react";
 import { api, type Evaluation } from "./api";
 import { cost, duration, modelName, outcome, percent, plural, sentence } from "./format";
+import { Contours, Count } from "./motion";
 
 const label = (e: Evaluation) => modelName(e.model);
 type Result = Evaluation["results"][number];
@@ -20,12 +21,12 @@ export function Results() {
       .catch((e: Error) => setError(e.message));
   }, []);
 
-  if (error) return <main className="results"><p className="alert">{error}</p></main>;
-  if (!evals) return <main className="results" />;
+  if (error) return <main className="results page"><p className="alert">{error}</p></main>;
+  if (!evals) return <main className="results page" />;
   const best = evals[0];
   if (!best) {
     return (
-      <main className="results">
+      <main className="results page">
         <h1>No evaluation has been run yet</h1>
         <p className="lead">The README shows how to run one.</p>
       </main>
@@ -38,17 +39,20 @@ export function Results() {
   const subject = all.find((r) => r.id === id)!;
 
   return (
-    <main className="results">
-      <h1>
-        {label(best)} gets {percent(best.summary.all.correct)} of {best.summary.all.tickets} tickets
-        right
-      </h1>
-      <p className="lead">
-        Each square is one ticket with a known right answer. It counts only if the action, order,
-        items and amount all match.
-        {evals.every((e) => !e.model) &&
-          " No AI model has finished all the tickets yet. The README shows how to run one."}
-      </p>
+    <main className="results page">
+      <header className="hero">
+        <Contours />
+        <h1>
+          {label(best)} gets {percent(best.summary.all.correct)} of {best.summary.all.tickets}{" "}
+          tickets right
+        </h1>
+        <p>
+          Each square is one ticket with a known right answer. It counts only if the action, order,
+          items and amount all match.
+          {evals.every((e) => !e.model) &&
+            " No AI model has finished all the tickets yet. The README shows how to run one."}
+        </p>
+      </header>
       <ul className="legend">
         {Object.entries(VERDICTS).map(([k, text]) => (
           <li key={k}>
@@ -64,20 +68,23 @@ export function Results() {
             {evals.map((e) => (
               <div key={label(e)}>
                 <h2>{label(e)}</h2>
-                <b>{percent(e.summary.all.correct)}</b>
+                <b>
+                  <Count to={e.summary.all.correct} show={percent} />
+                </b>
               </div>
             ))}
           </div>
-          {categories.map((c) => (
+          {categories.map((c, row) => (
             <div className="row" key={c}>
               <h3>{sentence(c)}</h3>
               {evals.map((e) => (
                 <div className="cells" key={label(e)}>
                   {e.results
                     .filter((r) => r.category === c)
-                    .map((r) => (
+                    .map((r, i) => (
                       <button
                         key={r.id}
+                        style={{ animationDelay: `${row * 45 + i * 28}ms` }}
                         className={`cell ${verdict(r)}`}
                         aria-pressed={r.id === id}
                         aria-label={`${r.subject}, ${label(e)}: ${VERDICTS[verdict(r)]}`}
@@ -96,8 +103,8 @@ export function Results() {
             {sentence(subject.category)} ticket {subject.id}
             {subject.split === "held_out" && ", held out from tuning"}
           </p>
-          <h2>{subject.subject}</h2>
-          <dl>
+          <h2 key={id}>{subject.subject}</h2>
+          <dl key={`${id} answers`}>
             <dt>Right answer</dt>
             <dd>{subject.want.map(outcome).join(" or ")}</dd>
             {evals.map((e) => {
