@@ -23,7 +23,10 @@ export function Runs({ runs, current, onPick }: Props) {
       <div>
         {runs.toReversed().map((r) => (
           <button key={r.id} aria-pressed={r.id === current} onClick={() => onPick(r.id)}>
-            <span>{modelName(r.model)}</span>
+            <span>
+              {modelName(r.model)}
+              {!!r.recorded && ", recorded"}
+            </span>
             <strong>
               <i className={`dot ${r.outcome.action}`} />
               {outcome(r.outcome)}

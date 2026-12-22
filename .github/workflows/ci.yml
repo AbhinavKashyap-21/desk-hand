@@ -32,3 +32,15 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: npm run build
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t deskhand .
+      - run: docker run -d --name deskhand -e PORT=9000 -p 9000:9000 deskhand
+      - name: The page loads and gives the visitor a working shop
+        run: |
+          curl -fsS --retry 20 --retry-delay 1 --retry-all-errors -c cookies http://localhost:9000/ | grep -q Deskhand
+          curl -fsS -b cookies http://localhost:9000/api/tickets | grep -q T-01
+      - if: failure()
+        run: docker logs deskhand

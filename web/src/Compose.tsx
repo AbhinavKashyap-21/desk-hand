@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { api, type AgentName, type Config, type Customer } from "./api";
-import { AGENTS, sentence } from "./format";
+import { AGENTS, blocked, plural, sentence } from "./format";
 import { Gear } from "./gear";
 
 type Order = Customer["orders"][number];
@@ -51,7 +51,8 @@ export function Compose({ config, onSent }: Props) {
   }, []);
 
   const customer = customers.find((c) => c.email === email);
-  const ready = config.agents.find((a) => a.missing === null);
+  const ready = config.agents.find((a) => !blocked(config, a.name));
+  const live = config.public?.live[0];
   const canSend = !busy && !!subject.trim() && !!body.trim();
 
   async function send(agent?: AgentName) {
@@ -108,6 +109,12 @@ export function Compose({ config, onSent }: Props) {
         <label htmlFor="body">Message</label>
         <textarea id="body" value={body} maxLength={5000} onChange={(e) => setBody(e.target.value)} />
 
+        {live && (
+          <p className="hint">
+            {plural(config.public!.live_runs_left, "live run")} left for you today. {AGENTS[live]} reads
+            what you write, so leave out personal details.
+          </p>
+        )}
         {error && (
           <p className="alert" role="alert">
             {error}

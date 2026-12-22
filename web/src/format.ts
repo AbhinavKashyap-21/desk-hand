@@ -1,4 +1,4 @@
-import type { Action, AgentName, Outcome, TicketStatus } from "./api";
+import type { Action, AgentName, Config, Outcome, TicketStatus } from "./api";
 
 export const money = (cents: number) =>
   (cents / 100).toLocaleString("en-US", { style: "currency", currency: "USD" });
@@ -36,6 +36,18 @@ export const modelName = (id: string | null) =>
         .replace(/^(\w+)-([\d.]+)-/, "$1 $2 ")
         .replace(/^(claude)-/, "$1 ")
         .replace(/\b[a-z]/g, (c) => c.toUpperCase());
+
+/** Why an agent cannot run on this ticket now, or null if it can. A written ticket has no id yet. */
+export function blocked(config: Config, agent: AgentName, ticket?: string): string | null {
+  const missing = config.agents.find((a) => a.name === agent)?.missing ?? null;
+  if (missing || !config.public || agent === "baseline") return missing;
+  const { live, live_runs_left, recorded } = config.public;
+  if (live.includes(agent) && live_runs_left > 0) return null;
+  if (ticket && recorded[agent].includes(ticket)) return null;
+  return live.includes(agent)
+    ? `Your live ${AGENTS[agent]} runs for today are used up.`
+    : `${AGENTS[agent]} has no recorded run for this ticket.`;
+}
 
 export const ACTIONS: Record<Action, string> = {
   refund: "Refund",

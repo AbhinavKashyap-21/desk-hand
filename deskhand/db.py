@@ -34,7 +34,7 @@ CREATE TABLE runs (
   id INTEGER PRIMARY KEY, ticket_id TEXT NOT NULL REFERENCES tickets(id), agent TEXT NOT NULL,
   model TEXT, status TEXT NOT NULL, error TEXT, started_at TEXT NOT NULL,
   duration_ms INTEGER, cost_usd REAL NOT NULL DEFAULT 0, input_tokens INTEGER NOT NULL DEFAULT 0,
-  output_tokens INTEGER NOT NULL DEFAULT 0
+  output_tokens INTEGER NOT NULL DEFAULT 0, recorded INTEGER NOT NULL DEFAULT 0
 );
 CREATE TABLE steps (
   id INTEGER PRIMARY KEY, run_id INTEGER NOT NULL REFERENCES runs(id), kind TEXT NOT NULL,
@@ -68,3 +68,9 @@ def create(path: Path | str) -> sqlite3.Connection:
     conn = connect(path)
     conn.executescript(SCHEMA)
     return conn
+
+
+def upgrade(conn: sqlite3.Connection) -> None:
+    """Add what a database from an earlier version lacks."""
+    if "recorded" not in {c["name"] for c in conn.execute("PRAGMA table_info(runs)")}:
+        conn.execute("ALTER TABLE runs ADD COLUMN recorded INTEGER NOT NULL DEFAULT 0")

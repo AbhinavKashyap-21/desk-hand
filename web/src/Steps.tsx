@@ -1,6 +1,6 @@
 import { type CSSProperties, useEffect, useState } from "react";
 import type { Run, Step } from "./api";
-import { cost, duration, modelName, plural, sentence } from "./format";
+import { cost, day, duration, modelName, plural, sentence } from "./format";
 
 const NAMES: Record<string, string> = {
   find_customer: "Looked up the customer",
@@ -90,7 +90,10 @@ export function Steps({ run: recorded, running: live }: { run: Run | null; runni
           </button>
         )}
       </div>
-      <p className="agent">{modelName(run.model)}</p>
+      <p className="agent">
+        {modelName(run.model)}
+        {!!run.recorded && `, recorded on ${day(run.started_at.slice(0, 10))}`}
+      </p>
       <dl>
         <div>
           <dt>Time</dt>

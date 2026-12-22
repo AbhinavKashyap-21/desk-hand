@@ -26,6 +26,7 @@ load_env(ROOT / ".env")
 DB_PATH = Path(os.environ.get("DESKHAND_DB", ROOT / "deskhand.db"))
 POLICY_DIR = ROOT / "policies"
 RESULTS_DIR = ROOT / "evals" / "results"
+RECORDINGS_DIR = ROOT / "evals" / "recordings"
 WEB_DIR = ROOT / "web" / "dist"
 
 # The sample shop is frozen on this day, so return windows and test results never drift.
@@ -41,6 +42,15 @@ EFFORT = os.environ.get("DESKHAND_EFFORT", "medium")
 MAX_MODEL_CALLS = int(os.environ.get("DESKHAND_MAX_MODEL_CALLS", "12"))
 MAX_COST_USD = float(os.environ.get("DESKHAND_MAX_COST_USD", "0.50"))
 MAX_FAILED_PROPOSALS = 3
+
+# For a copy that strangers can open. Each visitor gets their own shop, and live model runs are
+# limited. The daily limits reset at midnight UTC. 0 runs a day shows recorded runs only.
+PUBLIC = os.environ.get("DESKHAND_PUBLIC", "0") == "1"
+LIVE_RUNS_PER_DAY = int(os.environ.get("DESKHAND_LIVE_RUNS_PER_DAY", "30"))
+LIVE_RUNS_PER_VISITOR = int(os.environ.get("DESKHAND_LIVE_RUNS_PER_VISITOR", "3"))
+MAX_VISITORS = 500
+MAX_WRITTEN_TICKETS = 20
+MAX_RUNS = 200
 
 MANAGER_APPROVAL_OVER_CENTS = 200_00
 

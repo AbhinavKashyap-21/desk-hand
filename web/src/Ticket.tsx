@@ -8,7 +8,7 @@ import {
   type TicketDetail,
   type TicketRow,
 } from "./api";
-import { AGENTS, sentence } from "./format";
+import { AGENTS, blocked, sentence } from "./format";
 import { Trail } from "./motion";
 import { Order } from "./Order";
 import { Runs } from "./Runs";
@@ -89,9 +89,14 @@ export function Ticket({ id, config, next, onChange }: Props) {
   if (!data) return <main className="ticket">{error && <p className="alert">{error}</p>}</main>;
 
   const { ticket, customer, proposal, audit } = data;
-  const ready = config.agents.find((a) => a.missing === null);
-  // Once one model works, leave out the ones that are not set up.
-  const agents = ready?.name === "baseline" ? config.agents : config.agents.filter((a) => !a.missing);
+  const setUp = config.agents.filter((a) => !a.missing);
+  // The ones that are not set up are only worth showing to an owner who has no model yet.
+  const teach = !config.public && setUp[0]?.name === "baseline";
+  const agents = (teach ? config.agents : setUp).map((a) => ({
+    name: a.name,
+    why: blocked(config, a.name, id),
+  }));
+  const ready = agents.find((a) => !a.why);
   const canRun = ["new", "awaiting_review", "manual"].includes(ticket.status);
   const name = customer?.name ?? ticket.sender;
 
@@ -116,7 +121,7 @@ export function Ticket({ id, config, next, onChange }: Props) {
           <button
             key={a.name}
             className={a === ready && !proposal ? "primary" : proposal ? "quiet" : ""}
-            disabled={a.missing !== null}
+            disabled={a.why !== null}
             onClick={() => run(a.name)}
           >
             Run {AGENTS[a.name]}
@@ -135,7 +140,7 @@ export function Ticket({ id, config, next, onChange }: Props) {
           </button>
         )}
       </div>
-      {agents.map((a) => a.missing && <p key={a.name} className="hint">{a.missing}</p>)}
+      {agents.map((a) => a.why && <p key={a.name} className="hint">{a.why}</p>)}
     </div>
   );
 

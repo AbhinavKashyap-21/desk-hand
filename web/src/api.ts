@@ -42,6 +42,9 @@ export interface Run {
   cost_usd: number;
   input_tokens: number;
   output_tokens: number;
+  /** A real run from earlier, shown on the public copy instead of calling the model. */
+  recorded: number;
+  started_at: string;
   steps: Step[];
 }
 
@@ -71,6 +74,12 @@ export interface TicketDetail {
 
 export interface Config {
   agents: { name: AgentName; missing: string | null }[];
+  /** Only on a public copy, where each visitor has a private shop and limited live runs. */
+  public: {
+    live: AgentName[];
+    live_runs_left: number;
+    recorded: Record<AgentName, string[]>;
+  } | null;
   today: string;
   manager_over_cents: number;
 }
@@ -155,6 +164,7 @@ export interface RunSummary {
   duration_ms: number;
   cost_usd: number;
   sent_back: number;
+  recorded: number;
   outcome: Outcome;
 }
 

@@ -38,11 +38,13 @@ export function App() {
   const [error, setError] = useState("");
   const list = useRef<HTMLUListElement>(null);
 
+  // The config is read again each time, for a key that was added or a live run that was used.
   const refresh = useCallback(
     () =>
-      api<TicketRow[]>("/tickets")
-        .then((found) => {
+      Promise.all([api<TicketRow[]>("/tickets"), api<Config>("/config")])
+        .then(([found, current]) => {
           setTickets(found);
+          setConfig(current);
           setError("");
         })
         .catch((e: Error) => setError(e.message)),
@@ -50,16 +52,9 @@ export function App() {
   );
 
   useEffect(() => {
-    const load = () => {
-      api<Config>("/config")
-        .then(setConfig)
-        .catch((e: Error) => setError(e.message));
-      refresh();
-    };
-    load();
-    // Coming back to the page picks up a key that was added in the meantime.
-    addEventListener("focus", load);
-    return () => removeEventListener("focus", load);
+    refresh();
+    addEventListener("focus", refresh);
+    return () => removeEventListener("focus", refresh);
   }, [refresh]);
 
   const all = tickets ?? [];
@@ -195,7 +190,10 @@ export function App() {
               </a>
             )}
           </div>
-          <small>Larkspur Outfitters is a made-up shop. All people and orders are samples.</small>
+          <small>
+            Larkspur Outfitters is a made-up shop. All people and orders are samples.
+            {config?.public && " This copy is yours alone."}
+          </small>
         </main>
       )}
     </div>
