@@ -195,12 +195,12 @@ export function Scene() {
         </linearGradient>
       </defs>
       <path fill="url(#sky)" d="M0 0h1200v700H0z" />
-      {[[860, 70], [905, 170], [1130, 60], [1100, 250], [820, 250], [1160, 200]].map(
+      {[[860, 70], [905, 170], [1010, 60], [1100, 250], [820, 250], [1160, 200]].map(
         ([x, y], i) => (
           <circle key={x} cx={x} cy={y} r={i % 3 ? 2 : 3.5} fill={W} />
         ),
       )}
-      <circle cx="1010" cy="150" r="46" fill="#fff1cf" />
+      <circle cx="1100" cy="130" r="46" fill="#fff1cf" />
       <path d="M0 470 150 380l120 60 190-150 170 130 150-170 190 190 90-60 140 110v230H0z" fill="#6057cf" />
       <path d="m780 250 190 190-70 10-60-50-40 30z" fill="#7d75e6" />
       <path d="m460 290 170 130-60 14-60-40-30 20z" fill="#7d75e6" />
@@ -218,7 +218,6 @@ export function Scene() {
       <Larkspur x={1085} y={706} scale={1.35} />
       <Larkspur x={1165} y={712} scale={1} />
       <Larkspur x={1015} y={712} scale={0.8} />
-      <Larkspur x={765} y={712} scale={0.7} />
     </svg>
   );
 }
