@@ -132,10 +132,17 @@ A run stops starting new tickets once it has spent `--budget` dollars, which is 
 | Agent | Correct | Held out | Right first try | Wrong payouts |
 |---|---|---|---|---|
 | Keyword baseline | 62% | 60% | 32% | 3 |
-| Gemini 3.5 Flash-Lite | not run yet | | | |
+| Gemini 3.5 Flash-Lite | 96% | 95% | 94% | 0 |
 | Claude Opus 5.6 | not run yet | | | |
 
-A wrong payout is money or goods offered on a ticket where the right answer gives none. All three passed the rule check. For example, the baseline refunded a stove that had burned the customer, which should have gone to a specialist. This is why the rule check does not replace the reviewer.
+Each score is from one run, on 22 December 2026. The Gemini run cost about $0.22 at the paid price. Google's servers were overloaded twice, so it was resumed for the tickets that were left, and no finished ticket was run again.
+
+**Gemini's two misses.** Both were on the safe side for money, but the second one matters:
+
+- T-11 asks for a refund that was already paid. The right answer is to say so. Gemini did not use the earlier refund and sent the ticket to a specialist.
+- T-37 threatens small claims court, which always goes to a specialist. Gemini judged only the return window and drafted a refusal.
+
+A wrong payout is money or goods offered on a ticket where the right answer gives none. All three of the baseline's passed the rule check. For example, the baseline refunded a stove that had burned the customer, which should have gone to a specialist. This is why the rule check does not replace the reviewer.
 
 **The first version of this test set was too easy.** The baseline scored 90% on it, because the tickets used the same words its keywords looked for. I reworded 18 tickets to sound like real customers and kept every right answer the same. The baseline then dropped to 62%.
 
