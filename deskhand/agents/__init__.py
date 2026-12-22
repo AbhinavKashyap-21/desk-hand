@@ -6,7 +6,7 @@ from .. import config
 from ..recorder import Recorder
 from ..tools import Toolbox
 
-NAMES = ("claude", "gemini", "baseline")
+NAMES = ("gemini", "claude", "baseline")
 
 
 class Agent(Protocol):

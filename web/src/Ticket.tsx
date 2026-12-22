@@ -63,9 +63,8 @@ export function Ticket({ id, config, onChange }: Props) {
 
   const { ticket, customer, proposal, audit } = data;
   const ready = config.agents.find((a) => a.missing === null);
-  // Only point out missing setup until one model works.
-  const missing =
-    ready?.name === "baseline" ? config.agents.flatMap((a) => (a.missing ? [a.missing] : [])) : [];
+  // Once one model works, leave out the ones that are not set up.
+  const agents = ready?.name === "baseline" ? config.agents : config.agents.filter((a) => !a.missing);
   const canRun = ["new", "awaiting_review", "manual"].includes(ticket.status);
 
   return (
@@ -82,7 +81,7 @@ export function Ticket({ id, config, onChange }: Props) {
 
         {canRun && (
           <div className="actions">
-            {config.agents.map((a) => (
+            {agents.map((a) => (
               <button
                 key={a.name}
                 className={a === ready && !proposal ? "primary" : ""}
@@ -92,11 +91,14 @@ export function Ticket({ id, config, onChange }: Props) {
                 Run {AGENTS[a.name]}
               </button>
             ))}
-            {missing.map((text) => (
-              <p key={text} className="hint">
-                {text}
-              </p>
-            ))}
+            {agents.map(
+              (a) =>
+                a.missing && (
+                  <p key={a.name} className="hint">
+                    {a.missing}
+                  </p>
+                ),
+            )}
           </div>
         )}
         {error && (
