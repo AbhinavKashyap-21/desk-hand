@@ -4,6 +4,7 @@
 
 <p align="center">
   <a href="#try-it"><b>Try it in two commands</b></a> &nbsp;·&nbsp;
+  <a href="https://abhinav-portfolio-henna.vercel.app/crafts/deskhand.mp4">21-second video</a> &nbsp;·&nbsp;
   <a href="#does-it-work">Does it work?</a> &nbsp;·&nbsp;
   <a href="#how-it-works">How it works</a> &nbsp;·&nbsp;
   <a href="docs/public-copy.md">Put it online</a> &nbsp;·&nbsp;
