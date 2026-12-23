@@ -105,13 +105,14 @@ To reset the sample data, stop the server and delete `deskhand.db`.
 ## How it works
 
 ```mermaid
-flowchart LR
+%%{init: {"flowchart": {"wrappingWidth": 280, "nodeSpacing": 28, "rankSpacing": 28, "diagramPadding": 4}}}%%
+flowchart TB
     T([Ticket]) --> A["<b>Agent loop</b><br/>Gemini or Claude"]
     A <--> R["<b>Five read-only tools</b><br/>customer, orders, order,<br/>tracking, policies"]
-    A -- proposes one action --> C{"<b>Rule check</b><br/>plain code"}
+    A -- "proposes one action" --> C["<b>Rule check</b><br/>plain code"]
     C -- "broken rule, with the reason" --> A
     C -- passes --> P{{"<b>A person</b>"}}
-    P -- approves --> C2{"<b>Rules again</b>"}
+    P -- approves --> C2["<b>Rules again</b>"]
     C2 --> X([Runs once])
     classDef violet fill:#5a2fe0,stroke:#5a2fe0,color:#fff
     classDef orange fill:#ff6a3d,stroke:#ff6a3d,color:#1c1147
